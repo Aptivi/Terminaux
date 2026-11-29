@@ -29,30 +29,31 @@ namespace Terminaux.Shell.Arguments.Base.Help
 {
     internal static class ArgumentHelpPrintTools
     {
-        internal static void ShowArgumentList(Dictionary<string, ArgumentInfo> arguments)
+        internal static void ShowArgumentList(BaseArgument[] arguments)
         {
-            foreach (string arg in arguments.Keys)
+            foreach (var argumentInstance in arguments)
             {
-                var argumentInstance = arguments[arg];
                 string[] usages = [.. argumentInstance.ArgArgumentInfo.Select((cai) => cai.RenderedUsage).Where((usage) => !string.IsNullOrEmpty(usage))];
                 string argumentEntry = $"  --{argumentInstance.Argument}";
                 ListEntryWriterColor.WriteListEntry(argumentEntry, LanguageTools.GetLocalized(argumentInstance.HelpDefinition), needsIndent: false);
             }
         }
 
-        internal static void ShowArgumentListSimple(Dictionary<string, ArgumentInfo> arguments) =>
-            TextWriterColor.Write(string.Join(", ", arguments.Keys));
+        internal static void ShowArgumentListSimple(BaseArgument[] arguments) =>
+            TextWriterColor.Write(string.Join(", ", arguments.Select(ba => ba.Argument)));
 
-        internal static void ShowHelpUsage(string argument, Dictionary<string, ArgumentInfo> arguments)
+        internal static void ShowHelpUsage(string argument, BaseArgument[] arguments)
         {
             // Check to see if we have this argument
-            if (!arguments.TryGetValue(argument, out ArgumentInfo? argInfo))
+            bool exists = arguments.Any((ci) => ci.Argument == argument);
+            if (!exists)
             {
                 TextWriterColor.Write(LanguageTools.GetLocalized("T_SHELL_BASE_HELP_NOHELP_ARG"), ThemeColorType.Error, argument);
                 return;
             }
-            
+
             // Write the description now
+            var argInfo = arguments.Single((ci) => ci.Argument == argument);
             string HelpDefinition = LanguageTools.GetLocalized(argInfo.HelpDefinition);
             if (string.IsNullOrEmpty(HelpDefinition))
             {
@@ -118,7 +119,7 @@ namespace Terminaux.Shell.Arguments.Base.Help
             }
 
             // Extra help action for some arguments
-            argInfo.ArgumentBase.HelpHelper();
+            argInfo.HelpHelper();
         }
     }
 }

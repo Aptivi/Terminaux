@@ -27,30 +27,7 @@ namespace Terminaux.Tests.Arguments
     [TestClass]
     public class ArgumentInfoTests
     {
-        private static ArgumentExecutor? ArgumentInstance;
-
-        /// <summary>
-        /// Tests initializing ArgumentInfo instance from a command line argument
-        /// </summary>
-        [TestMethod]
-        [Description("Initialization")]
-        public void TestInitializeArgumentInfoInstanceFromCommandLineArg()
-        {
-            // Create instance
-            var ArgumentInstance = new ArgumentInfo("help", "Help page", [new CommandArgumentInfo()], null);
-
-            // Check for null
-            ArgumentInstance.ShouldNotBeNull();
-            ArgumentInstance.Argument.ShouldNotBeNullOrEmpty();
-            ArgumentInstance.HelpDefinition.ShouldNotBeNullOrEmpty();
-
-            // Check for property correctness
-            ArgumentInstance.Argument.ShouldBe("help");
-            ArgumentInstance.ArgArgumentInfo[0].ArgumentsRequired.ShouldBeFalse();
-            ArgumentInstance.HelpDefinition.ShouldBe("Help page");
-            ArgumentInstance.ArgArgumentInfo[0].MinimumArguments.ShouldBe(0);
-            ArgumentInstance.Obsolete.ShouldBeFalse();
-        }
+        private static BaseArgument? ArgumentInstance;
 
         /// <summary>
         /// Tests initializing the argument instance from base

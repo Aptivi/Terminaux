@@ -18,6 +18,7 @@
 //
 
 using System.Collections.Generic;
+using System.Linq;
 using Terminaux.Base;
 
 namespace Terminaux.Shell.Arguments.Base.Help
@@ -33,7 +34,7 @@ namespace Terminaux.Shell.Arguments.Base.Help
         /// Shows the help of an argument, or argument list if nothing is specified
         /// </summary>
         /// <param name="arguments">A dictionary of argument info instances</param>
-        public static void ShowArgsHelp(Dictionary<string, ArgumentInfo> arguments) =>
+        public static void ShowArgsHelp(BaseArgument[] arguments) =>
             ShowArgsHelp("", arguments);
 
         /// <summary>
@@ -42,12 +43,12 @@ namespace Terminaux.Shell.Arguments.Base.Help
         /// <param name="Argument">A specified argument</param>
         /// <param name="arguments">A dictionary of argument info instances</param>
         /// <param name="simple">Simple help printing</param>
-        public static void ShowArgsHelp(string Argument, Dictionary<string, ArgumentInfo> arguments, bool simple = false)
+        public static void ShowArgsHelp(string Argument, BaseArgument[] arguments, bool simple = false)
         {
             acknowledged = true;
 
             // Check to see if argument exists
-            ConsoleLogger.Debug("{0} arguments [{1}]", arguments.Count, string.Join(", ", arguments));
+            ConsoleLogger.Debug("{0} arguments [{1}]", arguments.Length, string.Join(", ", arguments.Select(ba => ba.Argument)));
             if (!string.IsNullOrWhiteSpace(Argument))
             {
                 ConsoleLogger.Debug("Printing argument help for {0}...", Argument);

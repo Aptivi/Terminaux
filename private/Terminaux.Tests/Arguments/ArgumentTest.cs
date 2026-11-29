@@ -18,12 +18,27 @@
 //
 
 using System;
+using Terminaux.Shell.Arguments;
 using Terminaux.Shell.Arguments.Base;
 
 namespace Terminaux.Tests.Arguments
 {
-    class ArgumentTest : ArgumentExecutor, IArgument
+    class ArgumentTest : BaseArgument, IArgument
     {
+        public override string Argument =>
+            "lang";
+
+        public override string HelpDefinition =>
+            "Changes the language";
+
+        public override CommandArgumentInfo[] ArgArgumentInfo =>
+        [
+            new CommandArgumentInfo(
+            [
+                new CommandArgumentPart(true, "lang")
+            ])
+        ];
+
         public override void Execute(ArgumentParameters parameters)
         {
             Console.WriteLine("We're on ArgumentTest with:");

@@ -28,18 +28,10 @@ namespace Terminaux.Tests.Arguments
     [TestClass]
     public class ArgumentParseTests
     {
-        private readonly static Dictionary<string, ArgumentInfo> testArgs = new()
-        {
-            { "lang",
-                new ArgumentInfo("lang", "Changes the language",
-                    [
-                        new CommandArgumentInfo(
-                        [
-                            new CommandArgumentPart(true, "lang")
-                        ])
-                    ], new ArgumentTest())
-            }
-        };
+        private readonly static BaseArgument[] testArgs =
+        [
+            new ArgumentTest()
+        ];
 
         /// <summary>
         /// Tests initializing <see cref="ProvidedArgumentArgumentsInfo"/> instance from a command line argument

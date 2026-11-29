@@ -23,8 +23,14 @@ using Terminaux.Writer.ConsoleWriters;
 
 namespace Terminaux.Console.Arguments
 {
-    internal class TestRedirectArgument : ArgumentExecutor, IArgument
+    internal class TestRedirectArgument : BaseArgument, IArgument
     {
+        public override string Argument =>
+            "testredirect";
+
+        public override string HelpDefinition =>
+            "Tests redirection mode";
+
         public override void Execute(ArgumentParameters parameters)
         {
             TextWriterColor.Write("Redirection succeeded!");

@@ -26,7 +26,7 @@ using Terminaux.Shell.Shells;
 namespace Terminaux.Shell.Commands
 {
     /// <summary>
-    /// The command executor class
+    /// Base command class
     /// </summary>
     public abstract class BaseCommand : ICommand
     {

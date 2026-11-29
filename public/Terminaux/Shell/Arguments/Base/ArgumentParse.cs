@@ -19,6 +19,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using Terminaux.Base;
 using Terminaux.Shell.Commands;
@@ -39,7 +40,7 @@ namespace Terminaux.Shell.Arguments.Base
         /// </summary>
         /// <param name="ArgumentsInput">Input Arguments</param>
         /// <param name="arguments">A dictionary of argument info instances</param>
-        public static void ParseArguments(string[]? ArgumentsInput, Dictionary<string, ArgumentInfo> arguments)
+        public static void ParseArguments(string[]? ArgumentsInput, BaseArgument[] arguments)
         {
             // Check for the arguments written by the user
             try
@@ -53,8 +54,9 @@ namespace Terminaux.Shell.Arguments.Base
                 {
                     string Argument = finalArguments[i];
                     string ArgumentName = Argument.SplitEncloseDoubleQuotes()[0];
-                    ConsoleLogger.Debug("Checking {0} from [{1}]", ArgumentName, string.Join(", ", arguments.Keys));
-                    if (arguments.TryGetValue(ArgumentName, out ArgumentInfo? argInfoVal))
+                    ConsoleLogger.Debug("Checking argument {0}...", ArgumentName);
+                    bool exists = arguments.Any((ci) => ci.Argument == Argument);
+                    if (exists)
                     {
                         // Variables
                         var (satisfied, total) = ArgumentsParser.ParseArgumentArguments(Argument, arguments);
@@ -164,7 +166,7 @@ namespace Terminaux.Shell.Arguments.Base
 
                         // Now, assume that an argument is satisfied
                         var ArgumentInfo = satisfied;
-                        var Arg = argInfoVal;
+                        var Arg = arguments.Single((ci) => ci.Argument == Argument);
                         var Args = ArgumentInfo.ArgumentsList;
                         var ArgOrig = ArgumentInfo.ArgumentsTextOrig;
                         var ArgsOrig = ArgumentInfo.ArgumentsListOrig;
@@ -192,9 +194,8 @@ namespace Terminaux.Shell.Arguments.Base
                         var parameters = new ArgumentParameters(strArgs, Args, ArgOrig, ArgsOrig, Switches, Argument);
 
                         // Now, get the base command and execute it
-                        var ArgumentBase = Arg.ArgumentBase;
                         ConsoleLogger.Debug("Got argument base resolving to {0}, executing...", ArgumentName);
-                        ArgumentBase.Execute(parameters);
+                        Arg.Execute(parameters);
                     }
                     else
                     {
@@ -217,7 +218,7 @@ namespace Terminaux.Shell.Arguments.Base
         /// <param name="argumentName">Argument name to check</param>
         /// <param name="arguments">A dictionary of argument info instances</param>
         /// <returns>True if found in the arguments list and passed. False otherwise.</returns>
-        public static bool IsArgumentPassed(string[]? ArgumentsInput, string argumentName, Dictionary<string, ArgumentInfo> arguments)
+        public static bool IsArgumentPassed(string[]? ArgumentsInput, string argumentName, BaseArgument[] arguments)
         {
             // Check for the arguments written by the user
             try
@@ -231,7 +232,7 @@ namespace Terminaux.Shell.Arguments.Base
                 {
                     string Argument = finalArguments[i];
                     string ArgumentName = Argument.SplitEncloseDoubleQuotes()[0];
-                    found = ArgumentName == argumentName && arguments.ContainsKey(ArgumentName);
+                    found = ArgumentName == argumentName && arguments.Any((ci) => ci.Argument == ArgumentName);
                     if (found)
                     {
                         ConsoleLogger.Debug("Argument passed {0}", argumentName);
@@ -247,7 +248,7 @@ namespace Terminaux.Shell.Arguments.Base
             }
         }
 
-        private static string[] FinalizeArguments(string[] argumentsInput, Dictionary<string, ArgumentInfo> arguments)
+        private static string[] FinalizeArguments(string[] argumentsInput, BaseArgument[] arguments)
         {
             // Parse the arguments
             List<string> finalArguments = [];
@@ -288,7 +289,9 @@ namespace Terminaux.Shell.Arguments.Base
 
                 // Get the argument and verify it
                 string argument = argumentSplit[0];
-                if (!arguments.TryGetValue(argument, out ArgumentInfo argInfo) || argInfo.Argument != argument)
+                if (!arguments.Any((ci) => ci.Argument == argument))
+                    finalArguments.RemoveAt(i);
+                else if (arguments.Single((ci) => ci.Argument == argument).Argument != argument)
                     finalArguments.RemoveAt(i);
             }
 

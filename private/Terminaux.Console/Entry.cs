@@ -34,11 +34,11 @@ namespace Terminaux.Console
 {
     internal class Entry
     {
-        private static readonly Dictionary<string, ArgumentInfo> arguments = new()
-        {
-            { "verbose", new("verbose", "Enables verbose mode", new VerboseArgument()) },
-            { "testredirect", new("testredirect", "Tests redirection mode", new TestRedirectArgument()) }
-        };
+        private static readonly BaseArgument[] arguments =
+        [
+            new VerboseArgument(),
+            new TestRedirectArgument()
+        ];
 
         static void Main(string[] args)
         {

@@ -102,7 +102,7 @@ namespace Terminaux.Shell.Arguments
         /// <param name="ArgumentText">Argument text that the user provided</param>
         /// <param name="argsDict">A dictionary of argument info instances</param>
         /// <returns>An array of <see cref="ProvidedArgumentsInfo"/> that holds information about parsed argument</returns>
-        public static (ProvidedArgumentsInfo? satisfied, ProvidedArgumentsInfo[] total) ParseArgumentArguments(string ArgumentText, Dictionary<string, ArgumentInfo> argsDict)
+        public static (ProvidedArgumentsInfo? satisfied, ProvidedArgumentsInfo[] total) ParseArgumentArguments(string ArgumentText, BaseArgument[] argsDict)
         {
             string Argument;
 
@@ -116,7 +116,8 @@ namespace Terminaux.Shell.Arguments
             Argument = words[0];
 
             // Check to see if the caller has provided a switch that subtracts the number of required arguments
-            var ArgumentInfo = argsDict.TryGetValue(Argument, out ArgumentInfo? argInfo) ? argInfo : null;
+            bool exists = argsDict.Any((ci) => ci.Argument == Argument);
+            var ArgumentInfo = exists ? argsDict.Single((ci) => ci.Argument == Argument) : null;
             var fallback = new ProvidedArgumentsInfo(Argument, arguments, words.Skip(1).ToArray(), argumentsOrig, wordsOrig.Skip(1).ToArray(), [], true, true, true, [], [], [], true, true, true, [], [], [], [], [], [], new());
             if (ArgumentInfo != null)
                 return ProcessArgumentOrShellCommandArguments(ArgumentText, null, ArgumentInfo);
@@ -124,7 +125,7 @@ namespace Terminaux.Shell.Arguments
                 return (fallback, new[] { fallback });
         }
 
-        private static (ProvidedArgumentsInfo? satisfied, ProvidedArgumentsInfo[] total) ProcessArgumentOrShellCommandArguments(string CommandText, BaseCommand? CommandInfo, ArgumentInfo? argumentInfo)
+        private static (ProvidedArgumentsInfo? satisfied, ProvidedArgumentsInfo[] total) ProcessArgumentOrShellCommandArguments(string CommandText, BaseCommand? CommandInfo, BaseArgument? argumentInfo)
         {
             ProvidedArgumentsInfo? satisfiedArg = null;
             List<ProvidedArgumentsInfo> totalArgs = [];

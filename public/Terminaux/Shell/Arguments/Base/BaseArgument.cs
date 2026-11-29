@@ -19,28 +19,49 @@
 
 using System;
 using Terminaux.Base;
+using Terminaux.Shell.Commands;
 
 namespace Terminaux.Shell.Arguments.Base
 {
     /// <summary>
-    /// Argument executor base class
+    /// Base argument class
     /// </summary>
-    public abstract class ArgumentExecutor : IArgument
+    public abstract class BaseArgument : IArgument
     {
+        /// <summary>
+        /// The argument
+        /// </summary>
+        public abstract string Argument { get; }
+
+        /// <summary>
+        /// The help definition of command.
+        /// </summary>
+        public abstract string HelpDefinition { get; }
+
+        /// <summary>
+        /// Argument info
+        /// </summary>
+        public virtual CommandArgumentInfo[] ArgArgumentInfo =>
+            [];
+
+        /// <summary>
+        /// Command properties
+        /// </summary>
+        public virtual CommandFlags Flags =>
+            CommandFlags.None;
 
         /// <summary>
         /// Executes the argument
         /// </summary>
         /// <param name="parameters">Argument parameters including passed arguments and switches information</param>
         /// <exception cref="InvalidOperationException"></exception>
-        public virtual void Execute(ArgumentParameters parameters) =>
-            throw new TerminauxException(LanguageTools.GetLocalized("T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED"));
+        public abstract void Execute(ArgumentParameters parameters);
 
         /// <summary>
         /// The help helper
         /// </summary>
-        public virtual void HelpHelper()
-        { }
+        public virtual void HelpHelper() =>
+            ConsoleLogger.Debug("No additional information found.");
 
     }
 }

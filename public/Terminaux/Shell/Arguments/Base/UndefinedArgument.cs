@@ -17,8 +17,21 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 
+using System;
+using Terminaux.Base;
+
 namespace Terminaux.Shell.Arguments.Base
 {
-    internal class UndefinedArgument : ArgumentExecutor, IArgument
-    { }
+    internal class UndefinedArgument : BaseArgument, IArgument
+    {
+        public override string Argument => throw new NotImplementedException();
+
+        public override string HelpDefinition => throw new NotImplementedException();
+
+        public override void Execute(ArgumentParameters parameters)
+        {
+            // TODO: T_SHELL_BASE_ARGUMENT_UNDEFINED -> This argument is not defined
+            throw new NotImplementedException(LanguageTools.GetLocalized("T_SHELL_BASE_ARGUMENT_UNDEFINED"));
+        }
+    }
 }

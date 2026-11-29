@@ -25,8 +25,14 @@ using Terminaux.Shell.Arguments.Base;
 
 namespace Terminaux.Console.Arguments
 {
-    internal class VerboseArgument : ArgumentExecutor, IArgument
+    internal class VerboseArgument : BaseArgument, IArgument
     {
+        public override string Argument =>
+            "verbose";
+
+        public override string HelpDefinition =>
+            "Enables verbose mode";
+
         public override void Execute(ArgumentParameters parameters)
         {
             ConsoleLogger.AbstractLogger = new SerilogLogger(new LoggerConfiguration().MinimumLevel.Debug().WriteTo.File(LogTools.GenerateLogFilePath(out _)));
