@@ -131,7 +131,7 @@ namespace Terminaux.Shell.Arguments
 
             // Split the switches properly now
             string switchRegex =
-                /* lang=regex */ @"((?<= )-\S+=((""(.+?)(?<![^\\]\\)"")|('(.+?)(?<![^\\]\\)')|(`(.+?)(?<![^\\]\\)`)|(?:[^\\\s]|\\.)+|\S+))|(?<= )-\S+";
+                /* lang=regex */ @"((?<= )-[^\d\s]\S*=((""(.+?)(?<![^\\]\\)"")|('(.+?)(?<![^\\]\\)')|(`(.+?)(?<![^\\]\\)`)|(?:[^\\\s]|\\.)+|\S+))|(?<= )-[^\d\s]\S*";
             var matches = RegexTools.Matches(CommandText, switchRegex);
             List<string> enclosedSwitchList = [];
             foreach (Match match in matches)
