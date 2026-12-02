@@ -19,6 +19,7 @@
 
 using System;
 using System.Linq;
+using System.Runtime;
 using System.Text;
 using Colorimetry;
 using Colorimetry.Data;
@@ -45,6 +46,7 @@ using Terminaux.Writer.CyclicWriters.Renderer;
 using Terminaux.Writer.CyclicWriters.Renderer.Tools;
 using Terminaux.Writer.CyclicWriters.Simple;
 using Textify.General;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace Terminaux.Inputs.Interactive.Selectors
 {
@@ -63,6 +65,7 @@ namespace Terminaux.Inputs.Interactive.Selectors
         private bool cancel = false;
         private bool showColorList = false;
         private bool readOnly = false;
+        private bool isInColorWheel = false;
         private Color selectedColor = ConsoleColors.White;
         private ColorType type = ColorType.FourBitColor;
         private readonly ColorSettings finalSettings = new(ColorTools.GlobalSettings);
@@ -71,327 +74,10 @@ namespace Terminaux.Inputs.Interactive.Selectors
         /// <inheritdoc/>
         public override string Render()
         {
-            var selector = new StringBuilder();
-
-            // First, render the preview box
-            if (type == ColorType.TrueColor && showColorList)
-            {
-                showColorList = false;
-                selector.Append(ConsoleClearing.GetClearWholeScreenSequence());
-            }
-            selector.Append(RenderPreviewBox(selectedColor));
-
-            // Then, decide whether to render the bars or to render the color list
-            int boxWidth = ConsoleWrapper.WindowWidth / 2 - 6 + (ConsoleWrapper.WindowWidth % 2 == 0 ? 0 : 1);
-            int boxHeight = ConsoleWrapper.WindowHeight - 5;
-            int generalX = ConsoleWrapper.WindowWidth / 2 + 2;
-            if (type != ColorType.TrueColor && showColorList)
-            {
-                var selectionNames = Enum.GetNames(type == ColorType.FourBitColor ? typeof(ConsoleColor) : typeof(ConsoleColors)).ToList();
-                var finalSelections = selectionNames.Select((type, idx) => new InputChoiceInfo($"{idx + 1}", type)).ToArray();
-                var selectionBorder = new BoxFrame(LanguageTools.GetLocalized("T_INPUT_IS_COLOR_LISTOFPREDEFINEDCOLORS").FormatString(finalSelections.Length))
-                {
-                    Left = generalX,
-                    Top = 1,
-                    Width = boxWidth,
-                    Height = boxHeight,
-                };
-                var selections = new Selection(finalSelections)
-                {
-                    Left = generalX + 1,
-                    Top = 2,
-                    CurrentSelection = type == ColorType.FourBitColor ? (int)colorValue16 : (int)colorValue255,
-                    Height = boxHeight,
-                    Width = boxWidth,
-                };
-                selector.Append(
-                    selectionBorder.Render() +
-                    selections.Render()
-                );
-            }
+            if (isInColorWheel)
+                return RenderColorWheel();
             else
-            {
-                // Render the hue, saturation, and lightness bars
-                boxHeight = 2;
-                int hslBarX = generalX;
-                int hslBarY = 1;
-                int grayRampBarY = hslBarY + boxHeight * 3 + 3;
-                int rgbRampBarY = grayRampBarY + boxHeight + 3;
-                int shadeTintRampBarY = rgbRampBarY + boxHeight + 4;
-                int infoRampBarY = shadeTintRampBarY + boxHeight + 3;
-                var initialBackground = ThemeColorsTools.GetColor(ThemeColorType.Background);
-
-                // Buffer the hue ramp
-                if (ConsoleWrapper.WindowHeight - 2 > hslBarY + 2)
-                {
-                    int finalHue = type == ColorType.TrueColor ? trueColorHue : ConversionTools.ToHsl(selectedColor.RGB).HueWhole;
-                    int finalSaturation = type == ColorType.TrueColor ? trueColorSaturation : ConversionTools.ToHsl(selectedColor.RGB).SaturationWhole;
-                    int finalLightness = type == ColorType.TrueColor ? trueColorLightness : ConversionTools.ToHsl(selectedColor.RGB).LightnessWhole;
-
-                    // Make a box frame for the HSL indicator
-                    var hslIndicator = new BoxFrame($"H: {finalHue}/360 | S: {finalSaturation}/100 | L: {finalLightness}/100")
-                    {
-                        Left = hslBarX,
-                        Top = hslBarY,
-                        Width = boxWidth,
-                        Height = boxHeight * 3,
-                    };
-
-                    // Deal with the hue
-                    StringBuilder hueRamp = new();
-                    for (int i = 0; i < boxWidth; i++)
-                    {
-                        double width = (double)i / boxWidth;
-                        int hue = (int)(360 * width);
-                        hueRamp.Append($"{new Color($"hsl:{hue};100;50", finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
-                    }
-                    var finalHueColor = new Color($"hsl:{finalHue};100;50", finalSettings);
-                    var hueSlider = new Slider(finalHue, 0, 360)
-                    {
-                        Width = boxWidth,
-                        SliderActiveForegroundColor = finalHueColor,
-                        SliderForegroundColor = TransformationTools.GetDarkBackground(finalHueColor),
-                        SliderVerticalActiveTrackChar = BorderSettings.GlobalSettings.BorderRightFrameChar,
-                        SliderVerticalInactiveTrackChar = BorderSettings.GlobalSettings.BorderRightFrameChar,
-                    };
-
-                    // Deal with the saturation
-                    StringBuilder satRamp = new();
-                    for (int i = 0; i < boxWidth; i++)
-                    {
-                        double width = (double)i / boxWidth;
-                        int sat = (int)(100 * width);
-                        satRamp.Append($"{new Color($"hsl:{finalHue};{sat};50", finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
-                    }
-                    var finalSatColor = new Color($"hsl:{finalHue};{finalSaturation};50", finalSettings);
-                    var satSlider = new Slider(finalSaturation, 0, 100)
-                    {
-                        Width = boxWidth,
-                        SliderActiveForegroundColor = finalSatColor,
-                        SliderForegroundColor = TransformationTools.GetDarkBackground(finalSatColor),
-                        SliderVerticalActiveTrackChar = BorderSettings.GlobalSettings.BorderRightFrameChar,
-                        SliderVerticalInactiveTrackChar = BorderSettings.GlobalSettings.BorderRightFrameChar,
-                    };
-
-                    // Deal with the lightness
-                    StringBuilder ligRamp = new();
-                    for (int i = 0; i < boxWidth; i++)
-                    {
-                        double width = (double)i / boxWidth;
-                        int lig = (int)(100 * width);
-                        ligRamp.Append($"{new Color($"hsl:{finalHue};100;{lig}", finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
-                    }
-                    var finalLigColor = new Color($"hsl:{finalHue};100;{finalLightness}", finalSettings);
-                    var ligSlider = new Slider(finalLightness, 0, 100)
-                    {
-                        Width = boxWidth,
-                        SliderActiveForegroundColor = finalLigColor,
-                        SliderForegroundColor = TransformationTools.GetDarkBackground(finalLigColor),
-                        SliderVerticalActiveTrackChar = BorderSettings.GlobalSettings.BorderRightFrameChar,
-                        SliderVerticalInactiveTrackChar = BorderSettings.GlobalSettings.BorderRightFrameChar,
-                    };
-                    selector.Append(
-                        hslIndicator.Render() +
-                        RendererTools.RenderRenderable(hueSlider, new(hslBarX + 1, hslBarY + 2)) +
-                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, hslBarY + 2) +
-                        hueRamp.ToString() +
-                        RendererTools.RenderRenderable(satSlider, new(hslBarX + 1, hslBarY + 4)) +
-                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, hslBarY + 4) +
-                        satRamp.ToString() +
-                        RendererTools.RenderRenderable(ligSlider, new(hslBarX + 1, hslBarY + 6)) +
-                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, hslBarY + 6) +
-                        ligRamp.ToString()
-                    );
-                }
-
-                // Buffer the gray ramp
-                if (ConsoleWrapper.WindowHeight - 2 > grayRampBarY + 2)
-                {
-                    StringBuilder grayRamp = new();
-                    StringBuilder transparencyRamp = new();
-                    var mono = new Color(selectedColor.RGB.R, selectedColor.RGB.G, selectedColor.RGB.B, new(finalSettings)
-                    {
-                        Transformations = [new Monochromacy()
-                        {
-                            Frequency = colorBlindnessSeverity
-                        }]
-                    });
-                    for (int i = 0; i < boxWidth - 7; i++)
-                    {
-                        double width = (double)i / boxWidth;
-                        int gray = (int)(mono.RGB.R * width);
-                        grayRamp.Append($"{new Color($"{gray};{gray};{gray}", finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
-                        int transparency = (int)(mono.RGB.originalAlpha * width);
-                        transparencyRamp.Append($"{new Color($"{transparency};{transparency};{transparency}", finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
-                    }
-                    var rampFrame = new BoxFrame(LanguageTools.GetLocalized("T_INPUT_IS_COLOR_RAMPFRAME_GRAY") + $": {mono.RGB.R}/255 | " + LanguageTools.GetLocalized("T_INPUT_IS_COLOR_RAMPFRAME_TRANSPARENCY") + $": {finalSettings.Opacity}/255")
-                    {
-                        Left = hslBarX,
-                        Top = grayRampBarY,
-                        Width = boxWidth - 7,
-                        Height = boxHeight,
-                    };
-                    selector.Append(
-                        rampFrame.Render() +
-                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, grayRampBarY + 2) +
-                        grayRamp.ToString() +
-                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, grayRampBarY + 3) +
-                        transparencyRamp.ToString()
-                    );
-                }
-
-                // Buffer the dark/light indicator
-                if (ConsoleWrapper.WindowHeight - 2 > grayRampBarY + 2)
-                {
-                    StringBuilder darkLightIndicator = new();
-                    var indicator = selectedColor.Brightness == ColorBrightness.Light ? ConsoleColors.White : ConsoleColors.Black;
-                    darkLightIndicator.Append($"{new Color(indicator, finalSettings).VTSequenceBackgroundTrueColor()}    {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
-                    var darkLightFrame = new BoxFrame("")
-                    {
-                        Left = ConsoleWrapper.WindowWidth - 8,
-                        Top = grayRampBarY,
-                        Width = 4,
-                        Height = 2,
-                    };
-                    selector.Append(
-                        darkLightFrame.Render() +
-                        CsiSequences.GenerateCsiCursorPosition(ConsoleWrapper.WindowWidth - 7 + 1, grayRampBarY + 2) +
-                        darkLightIndicator.ToString() +
-                        CsiSequences.GenerateCsiCursorPosition(ConsoleWrapper.WindowWidth - 7 + 1, grayRampBarY + 3) +
-                        darkLightIndicator.ToString()
-                    );
-                }
-
-                // Buffer the RGB ramp
-                if (ConsoleWrapper.WindowHeight - 2 > rgbRampBarY + 4)
-                {
-                    StringBuilder redRamp = new();
-                    StringBuilder greenRamp = new();
-                    StringBuilder blueRamp = new();
-                    for (int i = 0; i < boxWidth; i++)
-                    {
-                        double width = (double)i / boxWidth;
-                        int red = (int)(selectedColor.RGB.R * width);
-                        int green = (int)(selectedColor.RGB.G * width);
-                        int blue = (int)(selectedColor.RGB.B * width);
-                        redRamp.Append($"{new Color($"{red};0;0", finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
-                        greenRamp.Append($"{new Color($"0;{green};0", finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
-                        blueRamp.Append($"{new Color($"0;0;{blue}", finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
-                    }
-                    var rgbFrame = new BoxFrame($"R: {selectedColor.RGB.R} | G: {selectedColor.RGB.G} | B: {selectedColor.RGB.B}")
-                    {
-                        Left = hslBarX,
-                        Top = rgbRampBarY,
-                        Width = boxWidth,
-                        Height = boxHeight + 1,
-                    };
-                    selector.Append(
-                        rgbFrame.Render() +
-                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, rgbRampBarY + 2) +
-                        redRamp.ToString() +
-                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, rgbRampBarY + 3) +
-                        greenRamp.ToString() +
-                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, rgbRampBarY + 4) +
-                        blueRamp.ToString()
-                    );
-                }
-
-                // Buffer the shade and tint ramp
-                if (ConsoleWrapper.WindowHeight - 2 > shadeTintRampBarY + 3)
-                {
-                    StringBuilder shadeRamp = new();
-                    StringBuilder tintRamp = new();
-                    var shades = ColorGradients.GetShades(selectedColor, boxWidth);
-                    var tints = ColorGradients.GetTints(selectedColor, boxWidth);
-                    for (int i = 0; i < boxWidth; i++)
-                    {
-                        shadeRamp.Append($"{new Color(shades[i].IntermediateColor.ToString(), finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
-                        tintRamp.Append($"{new Color(tints[i].IntermediateColor.ToString(), finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
-                    }
-                    var shadeTintFrame = new BoxFrame(LanguageTools.GetLocalized("T_INPUT_IS_COLOR_SHADETINTFRAME"))
-                    {
-                        Left = hslBarX,
-                        Top = shadeTintRampBarY,
-                        Width = boxWidth,
-                        Height = boxHeight,
-                    };
-                    selector.Append(
-                        shadeTintFrame.Render() +
-                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, shadeTintRampBarY + 2) +
-                        shadeRamp.ToString() +
-                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, shadeTintRampBarY + 3) +
-                        tintRamp.ToString()
-                    );
-                }
-
-                // Buffer the color info and the color blindness boxes
-                if (ConsoleWrapper.WindowHeight - 2 > infoRampBarY + 5)
-                {
-                    // Render the two boxes
-                    int halfBoxWidth = boxWidth / 2 - 2;
-                    int otherHalfLeft = hslBarX + boxWidth / 2 + 2;
-                    var colorInfoFrame = new BoxFrame(LanguageTools.GetLocalized("T_INPUT_IS_COLOR_COLORINFOFRAME"))
-                    {
-                        Left = hslBarX,
-                        Top = infoRampBarY,
-                        Width = halfBoxWidth,
-                        Height = boxHeight + 2,
-                    };
-                    var colorBlindnessFrame = new BoxFrame(LanguageTools.GetLocalized("T_INPUT_IS_COLOR_TRANSFORMFRAME") + $" [[{colorBlindnessSeverity:0.00}]]")
-                    {
-                        Left = otherHalfLeft,
-                        Top = infoRampBarY,
-                        Width = halfBoxWidth * 2 + 5 == boxWidth ? halfBoxWidth + 1 : halfBoxWidth,
-                        Height = boxHeight + 2,
-                    };
-                    selector.Append(
-                        colorInfoFrame.Render() +
-                        colorBlindnessFrame.Render()
-                    );
-
-                    // Render the color info
-                    string colorInfoText = ShowColorInfo(selectedColor);
-                    string[] wrapped = colorInfoText.GetWrappedSentencesByWords(halfBoxWidth);
-                    for (int i = 0; i < wrapped.Length; i++)
-                    {
-                        int x = hslBarX + 1;
-                        int y = infoRampBarY + 1 + i;
-                        if (y > infoRampBarY + boxHeight + 2)
-                            break;
-                        string wrappedMessage = wrapped[i];
-                        string spaces = new(' ', halfBoxWidth - wrappedMessage.Length);
-                        selector.Append(
-                            TextWriterWhereColor.RenderWherePlain(wrappedMessage + spaces, x, y)
-                        );
-                    }
-
-                    // Render the color blindness selections
-                    var selectionNames = Enum.GetNames(typeof(TransformationFormula)).ToList();
-                    selectionNames.Insert(0, "None");
-                    var finalSelections = selectionNames.Select((type, idx) => new InputChoiceInfo($"{idx + 1}", type)).ToArray();
-                    var selections = new Selection(finalSelections)
-                    {
-                        Left = otherHalfLeft + 1,
-                        Top = infoRampBarY + 1,
-                        CurrentSelection = colorBlindnessSimulationIdx,
-                        Height = boxHeight + 2,
-                        Width = halfBoxWidth,
-                    };
-                    selector.Append(
-                        selections.Render()
-                    );
-                }
-            }
-
-            // Finally, the keybindings
-            var figletKeybindings = new Keybindings()
-            {
-                Width = ConsoleWrapper.WindowWidth - 1,
-                KeybindingList = ColorSelector.Bindings,
-                WriteHelpKeyInfo = false,
-            };
-            selector.Append(RendererTools.RenderRenderable(figletKeybindings, new(0, ConsoleWrapper.WindowHeight - 1)));
-            return selector.ToString();
+                return RenderColorSelector();
         }
 
         private string RenderPreviewBox(Color selectedColor)
@@ -488,7 +174,7 @@ namespace Terminaux.Inputs.Interactive.Selectors
             Keybindings.Add((ColorSelector.AdditionalBindingsGeneral[3], (_, _, _) => ChangeSimulationSeverity(false)));
             Keybindings.Add((ColorSelector.AdditionalBindingsGeneral[4], (_, _, _) => ChangeSimulationSeverity(true)));
             Keybindings.Add((ColorSelector.AdditionalBindingsGeneral[5], (_, _, mouse) => ChangeValue(mouse, false)));
-            Keybindings.Add((ColorSelector.AdditionalBindingsGeneral[6], (_, _, _) => OpenColorWheel()));
+            Keybindings.Add((ColorSelector.AdditionalBindingsGeneral[6], (ui, _, _) => OpenOrCloseColorWheel(ui)));
 
             // These require write access
             if (!readOnly)
@@ -866,93 +552,392 @@ namespace Terminaux.Inputs.Interactive.Selectors
             UpdateColor(ref selectedColor, type, finalSettings);
         }
 
-        private void OpenColorWheel()
+        private void OpenOrCloseColorWheel(TextualUI ui)
         {
-            // Make a color wheel screen to print it to the console
-            var colorWheelScreen = new Screen();
-            var colorWheelScreenPart = new ScreenPart();
+            ui.RequireRefresh();
+            isInColorWheel = !isInColorWheel;
+        }
+
+        private string RenderColorWheel()
+        {
+            double ToRad(int degrees) =>
+                degrees * (Math.PI / 180d);
+
             try
             {
+                // Get the HSL values of the selected color, along with the angle
                 var hsl = ConversionTools.ConvertFromRgb<HueSaturationLightness>(selectedColor.RGB);
                 var angle = 360 - hsl.HueWhole;
 
-                // Add appropriate renderer
-                colorWheelScreenPart.AddDynamicText(() =>
+                // Add a new rainbow circle
+                int consoleHeight = ConsoleWrapper.WindowHeight;
+                int bezelHeight = consoleHeight - 2 - (consoleHeight % 2 == 0 ? 1 : 0);
+                int circleWidth = bezelHeight * 2;
+                int left = ConsoleWrapper.WindowWidth / 2 - bezelHeight;
+
+                // Set up an arc that shows you the current color
+                int bezelTop = 1;
+                bezelHeight = bezelHeight < (circleWidth - 1) / 2 ? bezelHeight : (circleWidth - 1) / 2;
+                int bezelWidth = bezelHeight * 2;
+                int bezelLeft = circleWidth / 2 - bezelHeight + left;
+                var bezelCircle = new Circle(bezelHeight, bezelLeft, bezelTop, false, ConsoleColors.Grey);
+                var colorWheelCircle = new Circle(bezelHeight - 2, bezelLeft + 2, bezelTop + 1, true)
                 {
-                    double ToRad(int degrees) =>
-                        degrees * (Math.PI / 180d);
+                    RainbowMode = true,
+                    RainbowSaturation = hsl.SaturationWhole,
+                    RainbowLighting = hsl.LightnessWhole,
+                    ShowCenterPoint = true,
+                };
+                (int x, int y) = (bezelLeft + bezelWidth / 2, bezelTop + bezelHeight / 2);
+                (int pointX, int pointY) = ((int)(x + bezelHeight / 2 * Math.Cos(ToRad(angle))), (int)(y + bezelHeight / 2 * Math.Sin(ToRad(angle))));
+                pointX += pointX - x;
 
-                    // Add a new rainbow circle
-                    int consoleHeight = ConsoleWrapper.WindowHeight;
-                    int bezelHeight = consoleHeight - 2 - (consoleHeight % 2 == 0 ? 1 : 0);
-                    int circleWidth = bezelHeight * 2;
-                    int left = ConsoleWrapper.WindowWidth / 2 - bezelHeight;
-
-                    // Set up an arc that shows you the current color
-                    int bezelTop = 1;
-                    bezelHeight = bezelHeight < (circleWidth - 1) / 2 ? bezelHeight : (circleWidth - 1) / 2;
-                    int bezelWidth = bezelHeight * 2;
-                    int bezelLeft = circleWidth / 2 - bezelHeight + left;
-                    var bezelCircle = new Circle(bezelHeight, bezelLeft, bezelTop, false, ConsoleColors.Grey);
-                    var colorWheelCircle = new Circle(bezelHeight - 2, bezelLeft + 2, bezelTop + 1, true)
-                    {
-                        RainbowMode = true,
-                        RainbowSaturation = hsl.SaturationWhole,
-                        RainbowLighting = hsl.LightnessWhole,
-                        ShowCenterPoint = true,
-                    };
-                    (int x, int y) radius = (bezelLeft + bezelWidth / 2, bezelTop + bezelHeight / 2);
-                    int arcLeft = ConsoleWrapper.WindowWidth / 2 - (bezelHeight + 2);
-                    (int pointX, int pointY) = ((int)(radius.x + bezelHeight / 2 * Math.Cos(ToRad(angle))), (int)(radius.y + bezelHeight / 2 * Math.Sin(ToRad(angle))));
-                    pointX += pointX - radius.x;
-
-                    // String builder
-                    var builder = new StringBuilder();
-                    builder.Append(
-                        bezelCircle.Render() +
-                        colorWheelCircle.Render() +
-                        ConsolePositioning.RenderChangePosition(pointX, pointY) +
-                        ConsoleColoring.RenderSetConsoleColor(ConsoleColors.White, true) +
-                        "  " +
-                        ConsoleColoring.RenderResetBackground()
-                    );
-                    return builder.ToString();
-                });
-                colorWheelScreen.AddBufferedPart("Color wheel screen", colorWheelScreenPart);
-
-                // Wait for user input
-                ScreenTools.SetCurrent(colorWheelScreen);
-                bool escaping = false;
-                while (!escaping)
-                {
-                    // Render the color wheel
-                    ScreenTools.Render();
-
-                    // Get user input and handle the keypress
-                    InputEventInfo data = Input.ReadPointerOrKey();
-                    if (data.ConsoleKeyInfo is ConsoleKeyInfo cki)
-                    {
-                        switch (cki.Key)
-                        {
-                            case ConsoleKey.Escape:
-                                escaping = true;
-                                break;
-                        }
-                    }
-                }
+                // String builder
+                var builder = new StringBuilder();
+                builder.Append(
+                    bezelCircle.Render() +
+                    colorWheelCircle.Render() +
+                    ConsolePositioning.RenderChangePosition(pointX, pointY) +
+                    ConsoleColoring.RenderSetConsoleColor(ConsoleColors.White, true) +
+                    "  " +
+                    ConsoleColoring.RenderResetBackground()
+                );
+                return builder.ToString();
             }
             catch (Exception ex)
             {
                 // A fatal error has occurred here
-                InfoBoxModalColor.WriteInfoBoxModal(LanguageTools.GetLocalized("T_INPUT_STYLES_COLORSELECTOR_COLORWHEEL_EXCEPTION_FAILED") + $": {ex.Message}");
+                var infoBox = new InfoBox()
+                {
+                    Text = LanguageTools.GetLocalized("T_INPUT_STYLES_COLORSELECTOR_COLORWHEEL_EXCEPTION_FAILED") + $": {ex.Message}"
+                };
+                return infoBox.Render();
             }
-            finally
+        }
+
+        private string RenderColorSelector()
+        {
+            var selector = new StringBuilder();
+
+            // First, render the preview box
+            if (type == ColorType.TrueColor && showColorList)
             {
-                // Clean things up
-                colorWheelScreen.RemoveBufferedPart("Color wheel screen");
-                ScreenTools.UnsetCurrent(colorWheelScreen);
-                ScreenTools.CurrentScreen?.RequireRefresh();
+                showColorList = false;
+                selector.Append(ConsoleClearing.GetClearWholeScreenSequence());
             }
+            selector.Append(RenderPreviewBox(selectedColor));
+
+            // Then, decide whether to render the bars or to render the color list
+            int boxWidth = ConsoleWrapper.WindowWidth / 2 - 6 + (ConsoleWrapper.WindowWidth % 2 == 0 ? 0 : 1);
+            int boxHeight = ConsoleWrapper.WindowHeight - 5;
+            int generalX = ConsoleWrapper.WindowWidth / 2 + 2;
+            if (type != ColorType.TrueColor && showColorList)
+            {
+                var selectionNames = Enum.GetNames(type == ColorType.FourBitColor ? typeof(ConsoleColor) : typeof(ConsoleColors)).ToList();
+                var finalSelections = selectionNames.Select((type, idx) => new InputChoiceInfo($"{idx + 1}", type)).ToArray();
+                var selectionBorder = new BoxFrame(LanguageTools.GetLocalized("T_INPUT_IS_COLOR_LISTOFPREDEFINEDCOLORS").FormatString(finalSelections.Length))
+                {
+                    Left = generalX,
+                    Top = 1,
+                    Width = boxWidth,
+                    Height = boxHeight,
+                };
+                var selections = new Selection(finalSelections)
+                {
+                    Left = generalX + 1,
+                    Top = 2,
+                    CurrentSelection = type == ColorType.FourBitColor ? (int)colorValue16 : (int)colorValue255,
+                    Height = boxHeight,
+                    Width = boxWidth,
+                };
+                selector.Append(
+                    selectionBorder.Render() +
+                    selections.Render()
+                );
+            }
+            else
+            {
+                // Render the hue, saturation, and lightness bars
+                boxHeight = 2;
+                int hslBarX = generalX;
+                int hslBarY = 1;
+                int grayRampBarY = hslBarY + boxHeight * 3 + 3;
+                int rgbRampBarY = grayRampBarY + boxHeight + 3;
+                int shadeTintRampBarY = rgbRampBarY + boxHeight + 4;
+                int infoRampBarY = shadeTintRampBarY + boxHeight + 3;
+                var initialBackground = ThemeColorsTools.GetColor(ThemeColorType.Background);
+
+                // Buffer the hue ramp
+                if (ConsoleWrapper.WindowHeight - 2 > hslBarY + 2)
+                {
+                    int finalHue = type == ColorType.TrueColor ? trueColorHue : ConversionTools.ToHsl(selectedColor.RGB).HueWhole;
+                    int finalSaturation = type == ColorType.TrueColor ? trueColorSaturation : ConversionTools.ToHsl(selectedColor.RGB).SaturationWhole;
+                    int finalLightness = type == ColorType.TrueColor ? trueColorLightness : ConversionTools.ToHsl(selectedColor.RGB).LightnessWhole;
+
+                    // Make a box frame for the HSL indicator
+                    var hslIndicator = new BoxFrame($"H: {finalHue}/360 | S: {finalSaturation}/100 | L: {finalLightness}/100")
+                    {
+                        Left = hslBarX,
+                        Top = hslBarY,
+                        Width = boxWidth,
+                        Height = boxHeight * 3,
+                    };
+
+                    // Deal with the hue
+                    StringBuilder hueRamp = new();
+                    for (int i = 0; i < boxWidth; i++)
+                    {
+                        double width = (double)i / boxWidth;
+                        int hue = (int)(360 * width);
+                        hueRamp.Append($"{new Color($"hsl:{hue};100;50", finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
+                    }
+                    var finalHueColor = new Color($"hsl:{finalHue};100;50", finalSettings);
+                    var hueSlider = new Slider(finalHue, 0, 360)
+                    {
+                        Width = boxWidth,
+                        SliderActiveForegroundColor = finalHueColor,
+                        SliderForegroundColor = TransformationTools.GetDarkBackground(finalHueColor),
+                        SliderVerticalActiveTrackChar = BorderSettings.GlobalSettings.BorderRightFrameChar,
+                        SliderVerticalInactiveTrackChar = BorderSettings.GlobalSettings.BorderRightFrameChar,
+                    };
+
+                    // Deal with the saturation
+                    StringBuilder satRamp = new();
+                    for (int i = 0; i < boxWidth; i++)
+                    {
+                        double width = (double)i / boxWidth;
+                        int sat = (int)(100 * width);
+                        satRamp.Append($"{new Color($"hsl:{finalHue};{sat};50", finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
+                    }
+                    var finalSatColor = new Color($"hsl:{finalHue};{finalSaturation};50", finalSettings);
+                    var satSlider = new Slider(finalSaturation, 0, 100)
+                    {
+                        Width = boxWidth,
+                        SliderActiveForegroundColor = finalSatColor,
+                        SliderForegroundColor = TransformationTools.GetDarkBackground(finalSatColor),
+                        SliderVerticalActiveTrackChar = BorderSettings.GlobalSettings.BorderRightFrameChar,
+                        SliderVerticalInactiveTrackChar = BorderSettings.GlobalSettings.BorderRightFrameChar,
+                    };
+
+                    // Deal with the lightness
+                    StringBuilder ligRamp = new();
+                    for (int i = 0; i < boxWidth; i++)
+                    {
+                        double width = (double)i / boxWidth;
+                        int lig = (int)(100 * width);
+                        ligRamp.Append($"{new Color($"hsl:{finalHue};100;{lig}", finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
+                    }
+                    var finalLigColor = new Color($"hsl:{finalHue};100;{finalLightness}", finalSettings);
+                    var ligSlider = new Slider(finalLightness, 0, 100)
+                    {
+                        Width = boxWidth,
+                        SliderActiveForegroundColor = finalLigColor,
+                        SliderForegroundColor = TransformationTools.GetDarkBackground(finalLigColor),
+                        SliderVerticalActiveTrackChar = BorderSettings.GlobalSettings.BorderRightFrameChar,
+                        SliderVerticalInactiveTrackChar = BorderSettings.GlobalSettings.BorderRightFrameChar,
+                    };
+                    selector.Append(
+                        hslIndicator.Render() +
+                        RendererTools.RenderRenderable(hueSlider, new(hslBarX + 1, hslBarY + 2)) +
+                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, hslBarY + 2) +
+                        hueRamp.ToString() +
+                        RendererTools.RenderRenderable(satSlider, new(hslBarX + 1, hslBarY + 4)) +
+                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, hslBarY + 4) +
+                        satRamp.ToString() +
+                        RendererTools.RenderRenderable(ligSlider, new(hslBarX + 1, hslBarY + 6)) +
+                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, hslBarY + 6) +
+                        ligRamp.ToString()
+                    );
+                }
+
+                // Buffer the gray ramp
+                if (ConsoleWrapper.WindowHeight - 2 > grayRampBarY + 2)
+                {
+                    StringBuilder grayRamp = new();
+                    StringBuilder transparencyRamp = new();
+                    var mono = new Color(selectedColor.RGB.R, selectedColor.RGB.G, selectedColor.RGB.B, new(finalSettings)
+                    {
+                        Transformations = [new Monochromacy()
+                        {
+                            Frequency = colorBlindnessSeverity
+                        }]
+                    });
+                    for (int i = 0; i < boxWidth - 7; i++)
+                    {
+                        double width = (double)i / boxWidth;
+                        int gray = (int)(mono.RGB.R * width);
+                        grayRamp.Append($"{new Color($"{gray};{gray};{gray}", finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
+                        int transparency = (int)(mono.RGB.originalAlpha * width);
+                        transparencyRamp.Append($"{new Color($"{transparency};{transparency};{transparency}", finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
+                    }
+                    var rampFrame = new BoxFrame(LanguageTools.GetLocalized("T_INPUT_IS_COLOR_RAMPFRAME_GRAY") + $": {mono.RGB.R}/255 | " + LanguageTools.GetLocalized("T_INPUT_IS_COLOR_RAMPFRAME_TRANSPARENCY") + $": {finalSettings.Opacity}/255")
+                    {
+                        Left = hslBarX,
+                        Top = grayRampBarY,
+                        Width = boxWidth - 7,
+                        Height = boxHeight,
+                    };
+                    selector.Append(
+                        rampFrame.Render() +
+                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, grayRampBarY + 2) +
+                        grayRamp.ToString() +
+                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, grayRampBarY + 3) +
+                        transparencyRamp.ToString()
+                    );
+                }
+
+                // Buffer the dark/light indicator
+                if (ConsoleWrapper.WindowHeight - 2 > grayRampBarY + 2)
+                {
+                    StringBuilder darkLightIndicator = new();
+                    var indicator = selectedColor.Brightness == ColorBrightness.Light ? ConsoleColors.White : ConsoleColors.Black;
+                    darkLightIndicator.Append($"{new Color(indicator, finalSettings).VTSequenceBackgroundTrueColor()}    {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
+                    var darkLightFrame = new BoxFrame("")
+                    {
+                        Left = ConsoleWrapper.WindowWidth - 8,
+                        Top = grayRampBarY,
+                        Width = 4,
+                        Height = 2,
+                    };
+                    selector.Append(
+                        darkLightFrame.Render() +
+                        CsiSequences.GenerateCsiCursorPosition(ConsoleWrapper.WindowWidth - 7 + 1, grayRampBarY + 2) +
+                        darkLightIndicator.ToString() +
+                        CsiSequences.GenerateCsiCursorPosition(ConsoleWrapper.WindowWidth - 7 + 1, grayRampBarY + 3) +
+                        darkLightIndicator.ToString()
+                    );
+                }
+
+                // Buffer the RGB ramp
+                if (ConsoleWrapper.WindowHeight - 2 > rgbRampBarY + 4)
+                {
+                    StringBuilder redRamp = new();
+                    StringBuilder greenRamp = new();
+                    StringBuilder blueRamp = new();
+                    for (int i = 0; i < boxWidth; i++)
+                    {
+                        double width = (double)i / boxWidth;
+                        int red = (int)(selectedColor.RGB.R * width);
+                        int green = (int)(selectedColor.RGB.G * width);
+                        int blue = (int)(selectedColor.RGB.B * width);
+                        redRamp.Append($"{new Color($"{red};0;0", finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
+                        greenRamp.Append($"{new Color($"0;{green};0", finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
+                        blueRamp.Append($"{new Color($"0;0;{blue}", finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
+                    }
+                    var rgbFrame = new BoxFrame($"R: {selectedColor.RGB.R} | G: {selectedColor.RGB.G} | B: {selectedColor.RGB.B}")
+                    {
+                        Left = hslBarX,
+                        Top = rgbRampBarY,
+                        Width = boxWidth,
+                        Height = boxHeight + 1,
+                    };
+                    selector.Append(
+                        rgbFrame.Render() +
+                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, rgbRampBarY + 2) +
+                        redRamp.ToString() +
+                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, rgbRampBarY + 3) +
+                        greenRamp.ToString() +
+                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, rgbRampBarY + 4) +
+                        blueRamp.ToString()
+                    );
+                }
+
+                // Buffer the shade and tint ramp
+                if (ConsoleWrapper.WindowHeight - 2 > shadeTintRampBarY + 3)
+                {
+                    StringBuilder shadeRamp = new();
+                    StringBuilder tintRamp = new();
+                    var shades = ColorGradients.GetShades(selectedColor, boxWidth);
+                    var tints = ColorGradients.GetTints(selectedColor, boxWidth);
+                    for (int i = 0; i < boxWidth; i++)
+                    {
+                        shadeRamp.Append($"{new Color(shades[i].IntermediateColor.ToString(), finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
+                        tintRamp.Append($"{new Color(tints[i].IntermediateColor.ToString(), finalSettings).VTSequenceBackgroundTrueColor()} {ConsoleColoring.RenderSetConsoleColor(initialBackground, true)}");
+                    }
+                    var shadeTintFrame = new BoxFrame(LanguageTools.GetLocalized("T_INPUT_IS_COLOR_SHADETINTFRAME"))
+                    {
+                        Left = hslBarX,
+                        Top = shadeTintRampBarY,
+                        Width = boxWidth,
+                        Height = boxHeight,
+                    };
+                    selector.Append(
+                        shadeTintFrame.Render() +
+                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, shadeTintRampBarY + 2) +
+                        shadeRamp.ToString() +
+                        CsiSequences.GenerateCsiCursorPosition(hslBarX + 2, shadeTintRampBarY + 3) +
+                        tintRamp.ToString()
+                    );
+                }
+
+                // Buffer the color info and the color blindness boxes
+                if (ConsoleWrapper.WindowHeight - 2 > infoRampBarY + 5)
+                {
+                    // Render the two boxes
+                    int halfBoxWidth = boxWidth / 2 - 2;
+                    int otherHalfLeft = hslBarX + boxWidth / 2 + 2;
+                    var colorInfoFrame = new BoxFrame(LanguageTools.GetLocalized("T_INPUT_IS_COLOR_COLORINFOFRAME"))
+                    {
+                        Left = hslBarX,
+                        Top = infoRampBarY,
+                        Width = halfBoxWidth,
+                        Height = boxHeight + 2,
+                    };
+                    var colorBlindnessFrame = new BoxFrame(LanguageTools.GetLocalized("T_INPUT_IS_COLOR_TRANSFORMFRAME") + $" [[{colorBlindnessSeverity:0.00}]]")
+                    {
+                        Left = otherHalfLeft,
+                        Top = infoRampBarY,
+                        Width = halfBoxWidth * 2 + 5 == boxWidth ? halfBoxWidth + 1 : halfBoxWidth,
+                        Height = boxHeight + 2,
+                    };
+                    selector.Append(
+                        colorInfoFrame.Render() +
+                        colorBlindnessFrame.Render()
+                    );
+
+                    // Render the color info
+                    string colorInfoText = ShowColorInfo(selectedColor);
+                    string[] wrapped = colorInfoText.GetWrappedSentencesByWords(halfBoxWidth);
+                    for (int i = 0; i < wrapped.Length; i++)
+                    {
+                        int x = hslBarX + 1;
+                        int y = infoRampBarY + 1 + i;
+                        if (y > infoRampBarY + boxHeight + 2)
+                            break;
+                        string wrappedMessage = wrapped[i];
+                        string spaces = new(' ', halfBoxWidth - wrappedMessage.Length);
+                        selector.Append(
+                            TextWriterWhereColor.RenderWherePlain(wrappedMessage + spaces, x, y)
+                        );
+                    }
+
+                    // Render the color blindness selections
+                    var selectionNames = Enum.GetNames(typeof(TransformationFormula)).ToList();
+                    selectionNames.Insert(0, "None");
+                    var finalSelections = selectionNames.Select((type, idx) => new InputChoiceInfo($"{idx + 1}", type)).ToArray();
+                    var selections = new Selection(finalSelections)
+                    {
+                        Left = otherHalfLeft + 1,
+                        Top = infoRampBarY + 1,
+                        CurrentSelection = colorBlindnessSimulationIdx,
+                        Height = boxHeight + 2,
+                        Width = halfBoxWidth,
+                    };
+                    selector.Append(
+                        selections.Render()
+                    );
+                }
+            }
+
+            // Finally, the keybindings
+            var figletKeybindings = new Keybindings()
+            {
+                Width = ConsoleWrapper.WindowWidth - 1,
+                KeybindingList = ColorSelector.Bindings,
+                WriteHelpKeyInfo = false,
+            };
+            selector.Append(RendererTools.RenderRenderable(figletKeybindings, new(0, ConsoleWrapper.WindowHeight - 1)));
+            return selector.ToString();
         }
 
         internal ColorSelectorTui(Color color, ColorSettings settings, bool readOnly)
