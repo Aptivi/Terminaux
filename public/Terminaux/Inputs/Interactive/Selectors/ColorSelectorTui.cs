@@ -180,16 +180,8 @@ namespace Terminaux.Inputs.Interactive.Selectors
             if (!readOnly)
             {
                 Keybindings.Add((ColorSelector.AdditionalBindingsReadWrite[7], SelectWebColor));
-                Keybindings.Add((ColorSelector.AdditionalBindingsReadWrite[8], (_, _, _) =>
-                {
-                    finalSettings.Opacity++;
-                    UpdateColor(ref selectedColor, type, finalSettings);
-                }));
-                Keybindings.Add((ColorSelector.AdditionalBindingsReadWrite[9], (_, _, _) =>
-                {
-                    finalSettings.Opacity--;
-                    UpdateColor(ref selectedColor, type, finalSettings);
-                }));
+                Keybindings.Add((ColorSelector.AdditionalBindingsReadWrite[8], (_, _, _) => ChangeOpacity(false)));
+                Keybindings.Add((ColorSelector.AdditionalBindingsReadWrite[9], (_, _, _) => ChangeOpacity(true)));
                 Keybindings.Add((ColorSelector.AdditionalBindingsReadWrite[10], (_, _, _) => ChangeMode(false)));
                 Keybindings.Add((ColorSelector.AdditionalBindingsReadWrite[11], (_, _, _) => ChangeMode(true)));
 
@@ -349,6 +341,23 @@ namespace Terminaux.Inputs.Interactive.Selectors
                 colorBlindnessSeverity += 0.01;
                 if (colorBlindnessSeverity > 1.0)
                     colorBlindnessSeverity = 1.0;
+            }
+            UpdateColor(ref selectedColor, type, finalSettings);
+        }
+
+        private void ChangeOpacity(bool goBack)
+        {
+            if (goBack)
+            {
+                finalSettings.Opacity--;
+                if (finalSettings.Opacity < 0)
+                    finalSettings.Opacity = 0;
+            }
+            else
+            {
+                finalSettings.Opacity++;
+                if (finalSettings.Opacity > 255)
+                    finalSettings.Opacity = 255;
             }
             UpdateColor(ref selectedColor, type, finalSettings);
         }
