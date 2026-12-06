@@ -27,6 +27,9 @@ using Terminaux.Base.Buffered;
 using Terminaux.Base.Checks;
 using Terminaux.Base.TermInfo;
 using Terminaux.Inputs;
+using Terminaux.Inputs.Styles;
+using Terminaux.Inputs.Styles.Infobox;
+using Terminaux.Inputs.Styles.Infobox.Tools;
 using Terminaux.Sequences.Builder;
 using Terminaux.Themes.Colors;
 using Terminaux.Writer.ConsoleWriters;
@@ -400,105 +403,64 @@ namespace Terminaux.Base.Extensions
         /// </summary>
         public static void DetermineTrueColorFromUser()
         {
-            var screen = new Screen();
-            var rampPart = new ScreenPart();
-            ScreenTools.SetCurrent(screen);
+            var rampInfoBuilder = new StringBuilder();
 
             // Show a tip
-            rampPart.AddDynamicText(() =>
-            {
-                string message =
-                    PlatformHelper.IsOnWindows() ?
-                    LanguageTools.GetLocalized("T_COLOR_COLORTEST_WARNING") + "\n" :
-                    LanguageTools.GetLocalized("T_COLOR_COLORTEST_INFO") + "\n";
-                return TextWriterWhereColor.RenderWhere(TextTools.FormatString(message, PlatformHelper.GetTerminalType(), PlatformHelper.GetTerminalEmulator()), 3, 1, ThemeColorType.Warning);
-            });
+            string message =
+                PlatformHelper.IsOnWindows() ?
+                LanguageTools.GetLocalized("T_COLOR_COLORTEST_WARNING") + "\n" :
+                LanguageTools.GetLocalized("T_COLOR_COLORTEST_INFO") + "\n";
+            rampInfoBuilder.Append(TextTools.FormatString(message, PlatformHelper.GetTerminalType(), PlatformHelper.GetTerminalEmulator()) + "\n");
 
-            // Show three color bands
-            rampPart.AddDynamicText(() =>
-            {
-                var band = new StringBuilder();
+            // First, render a box
+            int times = ConsoleWrapper.WindowWidth - 10;
+            ConsoleLogger.Debug("Band length: {0} cells", times);
 
-                // First, render a box
-                int times = ConsoleWrapper.WindowWidth - 10;
-                ConsoleLogger.Debug("Band length: {0} cells", times);
-                var rgbBand = new BoxFrame()
+            // Then, render the three bands, starting from the red color
+            double threshold = 255 / (double)times;
+            for (double i = 0; i <= times; i++)
+                rampInfoBuilder.Append($"{new Color(Convert.ToInt32(i * threshold), 0, 0, new()
                 {
-                    Left = 3,
-                    Top = 3,
-                    Width = times + 1,
-                    Height = 3,
-                };
-                var hueBand = new BoxFrame()
+                    UseTerminalPalette = false,
+                }).VTSequenceBackground()} ");
+            rampInfoBuilder.AppendLine();
+
+            // The green color
+            for (double i = 0; i <= times; i++)
+                rampInfoBuilder.Append($"{new Color(0, Convert.ToInt32(i * threshold), 0, new()
                 {
-                    Left = 3,
-                    Top = 8,
-                    Width = times + 1,
-                    Height = 1,
-                };
-                band.Append(
-                    rgbBand.Render() +
-                    hueBand.Render()
-                );
-                band.Append(VtSequenceBuilderTools.BuildVtSequence(VtSequenceSpecificTypes.CsiCursorPosition, 5, 5));
+                    UseTerminalPalette = false,
+                }).VTSequenceBackground()} ");
+            rampInfoBuilder.AppendLine();
 
-                // Then, render the three bands, starting from the red color
-                double threshold = 255 / (double)times;
-                for (double i = 0; i <= times; i++)
-                    band.Append($"{new Color(Convert.ToInt32(i * threshold), 0, 0, new()
-                    {
-                        UseTerminalPalette = false,
-                    }).VTSequenceBackground()} ");
-                band.Append(RenderResetBackground());
-                band.Append(VtSequenceBuilderTools.BuildVtSequence(VtSequenceSpecificTypes.CsiCursorPosition, 5, 6));
+            // The blue color
+            for (double i = 0; i <= times; i++)
+                rampInfoBuilder.Append($"{new Color(0, 0, Convert.ToInt32(i * threshold), new()
+                {
+                    UseTerminalPalette = false,
+                }).VTSequenceBackground()} ");
+            rampInfoBuilder.AppendLine("\n");
 
-                // The green color
-                for (double i = 0; i <= times; i++)
-                    band.Append($"{new Color(0, Convert.ToInt32(i * threshold), 0, new()
-                    {
-                        UseTerminalPalette = false,
-                    }).VTSequenceBackground()} ");
-                band.Append(RenderResetBackground());
-                band.Append(VtSequenceBuilderTools.BuildVtSequence(VtSequenceSpecificTypes.CsiCursorPosition, 5, 7));
+            // Now, show the hue band
+            double hueThreshold = 360 / (double)times;
+            for (double h = 0; h <= times; h++)
+                rampInfoBuilder.Append($"{new Color($"hsl:{Convert.ToInt32(h * hueThreshold)};100;50", new()
+                {
+                    UseTerminalPalette = false,
+                }).VTSequenceBackground()} ");
+            rampInfoBuilder.AppendLine("\n");
+            rampInfoBuilder.Append(RenderSetConsoleColor(InfoBoxSettings.GlobalSettings.BackgroundColor, true));
 
-                // The blue color
-                for (double i = 0; i <= times; i++)
-                    band.Append($"{new Color(0, 0, Convert.ToInt32(i * threshold), new()
-                    {
-                        UseTerminalPalette = false,
-                    }).VTSequenceBackground()} ");
-                band.Append(RenderResetBackground());
-                band.Append(VtSequenceBuilderTools.BuildVtSequence(VtSequenceSpecificTypes.CsiCursorPosition, 5, 10));
-
-                // Now, show the hue band
-                double hueThreshold = 360 / (double)times;
-                for (double h = 0; h <= times; h++)
-                    band.Append($"{new Color($"hsl:{Convert.ToInt32(h * hueThreshold)};100;50", new()
-                    {
-                        UseTerminalPalette = false,
-                    }).VTSequenceBackground()} ");
-                band.AppendLine();
-                band.Append(RenderResetBackground());
-
-                // Render the result
-                return
-                    TextWriterWhereColor.RenderWhere(TextTools.FormatString(band.ToString(), PlatformHelper.GetTerminalType(), PlatformHelper.GetTerminalEmulator()), 3, 3) +
-                    TextWriterWhereColor.RenderWhere(LanguageTools.GetLocalized("T_COLOR_COLORTEST_QUESTION") + " <y/n>", 3, ConsoleWrapper.WindowHeight - 2, ThemeColorType.Question);
-            });
-            screen.AddBufferedPart("Ramp screen part", rampPart);
-
-            // Tell the user to select either Y or N
-            ConsoleKey answer = default;
-            ScreenTools.Render();
-            while (answer != ConsoleKey.N && answer != ConsoleKey.Y)
-                answer = Input.ReadKey().Key;
+            // Ask the question
+            rampInfoBuilder.Append(LanguageTools.GetLocalized("T_COLOR_COLORTEST_QUESTION"));
+            InputChoiceInfo[] choices = [
+                new(LanguageTools.GetLocalized("T_COMMON_YES"), LanguageTools.GetLocalized("T_COMMON_YES")),
+                new(LanguageTools.GetLocalized("T_COMMON_NO"), LanguageTools.GetLocalized("T_COMMON_NO")),
+            ];
+            int idx = InfoBoxButtonsColor.WriteInfoBoxButtons(choices, rampInfoBuilder.ToString());
 
             // Set the appropriate config
-            ConsoleSupportsTrueColor = answer == ConsoleKey.Y;
-
-            // Clear the screen and remove the screen
-            ScreenTools.UnsetCurrent(screen);
-            ThemeColorsTools.LoadBackground();
+            ConsoleSupportsTrueColor = idx == -1 || idx == 0;
         }
 
         private static void SetConsoleColorInternal(Color ColorSequence, bool Background, bool ForceSet, bool canSet, bool needsToSetCurrentColors)
