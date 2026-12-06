@@ -184,30 +184,8 @@ namespace Terminaux.Inputs.Styles.Infobox
             ScreenTools.CurrentScreen?.AddBufferedPart(nameof(InfoBoxSelectionMultipleColor), infoBoxScreenPart);
 
             // Make a new infobox instance
-            var selectionsRendered = new Selections(selections)
-            {
-                SwapSelectedColors = true,
-                UseColors = settings.UseColors,
-                Settings = new()
-                {
-                    OptionColor = settings.ForegroundColor,
-                    SelectedOptionColor = settings.ForegroundColor,
-                    BackgroundColor = settings.BackgroundColor,
-                }
-            };
-            var infoBox = new InfoBox()
-            {
-                Settings = new(settings)
-                {
-                    Positioning = new(InfoBoxPositioning.GlobalSettings)
-                },
-                Text = text.FormatString(vars),
-            };
-            var related = selectionsRendered.GetRelatedHeights();
-            int maximumSelectionHeight = ConsoleWrapper.WindowHeight - 4 - (!infoBox.Settings.Positioning.Autofit ? infoBox.Dimensions.borderY : 2) - infoBox.Dimensions.maxHeight;
-            int selectionChoices = related.Count > maximumSelectionHeight ? maximumSelectionHeight : related.Count;
-            int selectionReservedHeight = 2 + selectionChoices;
-            infoBox.Settings.Positioning.ExtraHeight = selectionReservedHeight;
+            Selections? selectionsRendered = null;
+            InfoBox? infoBox = null;
 
             // Now, some logic to get the informational box ready
             try
@@ -219,50 +197,10 @@ namespace Terminaux.Inputs.Styles.Infobox
                 int increment = 0;
                 infoBoxScreenPart.AddDynamicText(() =>
                 {
-                    // Get the absolute infobox positioning dimensions according to the width of the selection
-                    infoBox.Elements.RemoveRenderables();
-                    infoBox.Settings.Positioning.ExtraWidth = 0;
-                    infoBox.Settings.Positioning.ExtraHeight = 0;
-
-                    var (maxWidth, maxHeight, maxRenderWidth, borderX, borderY, maxTextHeight, _) = infoBox.Dimensions;
-                    if (selectionsRendered.choiceTexts.Count == 0)
-                        selectionsRendered.choiceTexts = selectionsRendered.GetChoiceParameters();
-                    int maxChoiceTextsWidth = selectionsRendered.choiceTexts.Max((ct) => ConsoleChar.EstimateCellWidth(ct) + 4);
-                    infoBox.Settings.Positioning.ExtraWidth = maxChoiceTextsWidth > maxWidth ? maxChoiceTextsWidth - maxWidth : 0;
-
-                    maximumSelectionHeight = ConsoleWrapper.WindowHeight - 4 - (!infoBox.Settings.Positioning.Autofit ? infoBox.Dimensions.borderY : 2) - infoBox.Dimensions.maxHeight;
-                    selectionChoices = related.Count > maximumSelectionHeight ? maximumSelectionHeight : related.Count;
-                    selectionReservedHeight = 2 + selectionChoices;
-                    infoBox.Settings.Positioning.ExtraHeight = selectionReservedHeight;
-
-                    (maxWidth, maxHeight, maxRenderWidth, borderX, borderY, maxTextHeight, _) = infoBox.Dimensions;
-                    int selectionBoxPosX = borderX + 2;
-                    int selectionBoxPosY = borderY + maxTextHeight + 1;
-                    int maxSelectionWidth = maxWidth - 4;
-
-                    // Buffer the selection box
-                    var border = new Border()
-                    {
-                        Left = selectionBoxPosX,
-                        Top = selectionBoxPosY,
-                        Width = maxSelectionWidth,
-                        Height = selectionChoices,
-                        Settings = settings.BorderSettings,
-                        UseColors = settings.UseColors,
-                        Color = settings.ForegroundColor,
-                        BackgroundColor = settings.BackgroundColor,
-                    };
-                    infoBox.Elements.AddRenderable("Selection box", border);
-
-                    // Now, render the selections
-                    selectionsRendered.Left = selectionBoxPosX + 1;
-                    selectionsRendered.Top = selectionBoxPosY + 1;
-                    selectionsRendered.Width = maxSelectionWidth;
-                    selectionsRendered.Height = selectionChoices;
-                    selectionsRendered.CurrentSelection = currentSelection;
-                    selectionsRendered.CurrentSelections = [.. selectedChoices];
-                    infoBox.Elements.AddRenderable("Rendered selections", selectionsRendered);
-                    return infoBox.Render(ref increment, currIdx, true, true);
+                    var tuple = RenderInfoBoxSelectionMultiple(currentSelection, [.. selectedChoices], selections, text, settings, currIdx, ref increment, vars);
+                    infoBox = tuple.infoBox;
+                    selectionsRendered = (Selections?)infoBox.Elements.GetRenderable("Rendered selections");
+                    return tuple.rendered;
                 });
 
                 // Query the enabled answers
@@ -278,6 +216,13 @@ namespace Terminaux.Inputs.Styles.Infobox
 
                     // Handle keypress
                     InputEventInfo data = Input.ReadPointerOrKey();
+                    if (infoBox is null || selectionsRendered is null)
+                        continue;
+
+                    var related = selectionsRendered.GetRelatedHeights();
+                    int maximumSelectionHeight = infoBox.Dimensions.maxHeight - infoBox.Dimensions.maxTextHeight - (!infoBox.Settings.Positioning.Autofit ? infoBox.Dimensions.borderY + 2 : 2);
+                    int selectionChoices = related.Count > maximumSelectionHeight ? maximumSelectionHeight : related.Count;
+                    int selectionReservedHeight = 2 + selectionChoices;
                     var (maxWidth, maxHeight, maxRenderWidth, borderX, borderY, maxTextHeight, linesLength) = infoBox.Dimensions;
                     int selectionBoxPosX = borderX + 2;
                     int selectionBoxPosY = borderY + maxTextHeight + 1;
@@ -542,7 +487,8 @@ namespace Terminaux.Inputs.Styles.Infobox
                         ConsoleColoring.RenderRevertBackground()
                     );
                 }
-                TextWriterRaw.WriteRaw(infoBox.Erase());
+                if (infoBox is not null)
+                    TextWriterRaw.WriteRaw(infoBox.Erase());
                 ConsoleWrapper.CursorVisible = initialCursorVisible;
                 ScreenTools.CurrentScreen?.RemoveBufferedPart(infoBoxScreenPart.Id);
                 if (initialScreenIsNull)
@@ -552,6 +498,110 @@ namespace Terminaux.Inputs.Styles.Infobox
             // Return the selected choices
             selectedChoices.Sort();
             return [.. selectedChoices];
+        }
+
+        /// <summary>
+        /// Renders the input info box (just for drawing)
+        /// </summary>
+        /// <param name="currentSelection">Current selection (the choice that will be highlighted)</param>
+        /// <param name="selectedChoices">Zero-based index numbers of selected choices</param>
+        /// <param name="selections">List of choices</param>
+        /// <param name="text">Text to be written.</param>
+        /// <param name="increment">Incrementation rate for paged text in the text area (usually passed initialized to 0)</param>
+        /// <param name="currIdx">Current index of text line in the text area</param>
+        /// <param name="vars">Variables to format the message before it's written.</param>
+        /// <returns>A tuple of resulting infobox and a rendered infobox</returns>
+        public static (InfoBox infoBox, string rendered) RenderInfoBoxSelectionMultiple(int currentSelection, int[] selectedChoices, InputChoiceCategoryInfo[] selections, string text, int currIdx, ref int increment, params object[] vars) =>
+            RenderInfoBoxSelectionMultiple(currentSelection, selectedChoices, selections, text, InfoBoxSettings.GlobalSettings, currIdx, ref increment, vars);
+
+        /// <summary>
+        /// Renders the input info box (just for drawing)
+        /// </summary>
+        /// <param name="currentSelection">Current selection (the choice that will be highlighted)</param>
+        /// <param name="selectedChoices">Zero-based index numbers of selected choices</param>
+        /// <param name="selections">List of choices</param>
+        /// <param name="settings">Infobox settings to use</param>
+        /// <param name="text">Text to be written.</param>
+        /// <param name="increment">Incrementation rate for paged text in the text area (usually passed initialized to 0)</param>
+        /// <param name="currIdx">Current index of text line in the text area</param>
+        /// <param name="vars">Variables to format the message before it's written.</param>
+        /// <returns>A tuple of resulting infobox and a rendered infobox</returns>
+        public static (InfoBox infoBox, string rendered) RenderInfoBoxSelectionMultiple(int currentSelection, int[] selectedChoices, InputChoiceCategoryInfo[] selections, string text, InfoBoxSettings settings, int currIdx, ref int increment, params object[] vars)
+        {
+            // Make a new infobox instance
+            var (selectionsRendered, infoBox) = GetInfoBox(selections, text, settings, vars);
+
+            // Get the absolute infobox positioning dimensions according to the width of the selection
+            infoBox.Elements.RemoveRenderables();
+
+            var (maxWidth, _, _, borderX, borderY, maxTextHeight, _) = infoBox.Dimensions;
+            int selectionBoxPosX = borderX + 2;
+            int selectionBoxPosY = borderY + maxTextHeight + 1;
+            int maxSelectionWidth = maxWidth - 4;
+
+            // Buffer the selection box
+            var related = selectionsRendered.GetRelatedHeights();
+            int maximumSelectionHeight = infoBox.Dimensions.maxHeight - infoBox.Dimensions.maxTextHeight - (!infoBox.Settings.Positioning.Autofit ? infoBox.Dimensions.borderY + 2 : 2);
+            int selectionChoices = related.Count > maximumSelectionHeight ? maximumSelectionHeight : related.Count;
+            var border = new Border()
+            {
+                Left = selectionBoxPosX,
+                Top = selectionBoxPosY,
+                Width = maxSelectionWidth,
+                Height = selectionChoices,
+                Settings = settings.BorderSettings,
+                UseColors = settings.UseColors,
+                Color = settings.ForegroundColor,
+                BackgroundColor = settings.BackgroundColor,
+            };
+            infoBox.Elements.AddRenderable("Selection box", border);
+
+            // Now, render the selections
+            selectionsRendered.Left = selectionBoxPosX + 1;
+            selectionsRendered.Top = selectionBoxPosY + 1;
+            selectionsRendered.Width = maxSelectionWidth;
+            selectionsRendered.Height = selectionChoices;
+            selectionsRendered.CurrentSelection = currentSelection;
+            selectionsRendered.CurrentSelections = [.. selectedChoices];
+            infoBox.Elements.AddRenderable("Rendered selections", selectionsRendered);
+            return (infoBox, infoBox.Render(ref increment, currIdx, true, true));
+        }
+
+        private static (Selections selections, InfoBox infoBox) GetInfoBox(InputChoiceCategoryInfo[] selections, string text, InfoBoxSettings settings, params object[] vars)
+        {
+            var selectionsRendered = new Selections(selections)
+            {
+                SwapSelectedColors = true,
+                UseColors = settings.UseColors,
+                Settings = new()
+                {
+                    OptionColor = settings.ForegroundColor,
+                    SelectedOptionColor = settings.ForegroundColor,
+                    BackgroundColor = settings.BackgroundColor,
+                }
+            };
+            var infoBox = new InfoBox()
+            {
+                Settings = new(settings)
+                {
+                    Positioning = new(InfoBoxPositioning.GlobalSettings)
+                },
+                Text = text.FormatString(vars),
+            };
+
+            var (maxWidth, maxHeight, maxRenderWidth, borderX, borderY, maxTextHeight, _) = infoBox.Dimensions;
+            if (selectionsRendered.choiceTexts.Count == 0)
+                selectionsRendered.choiceTexts = selectionsRendered.GetChoiceParameters();
+            int maxChoiceTextsWidth = selectionsRendered.choiceTexts.Max((ct) => ConsoleChar.EstimateCellWidth(ct) + 4);
+            infoBox.Settings.Positioning.ExtraWidth = maxChoiceTextsWidth > maxWidth ? maxChoiceTextsWidth - maxWidth : 0;
+
+            var related = selectionsRendered.GetRelatedHeights();
+            int maximumSelectionHeight = ConsoleWrapper.WindowHeight - 4 - (!infoBox.Settings.Positioning.Autofit ? infoBox.Dimensions.borderY : 2) - infoBox.Dimensions.maxHeight;
+            int selectionChoices = related.Count > maximumSelectionHeight ? maximumSelectionHeight : related.Count;
+            int selectionReservedHeight = 2 + selectionChoices;
+            infoBox.Settings.Positioning.ExtraHeight = selectionReservedHeight;
+
+            return (selectionsRendered, infoBox);
         }
 
         private static bool IsMouseWithinInputBox(int selectionBoxPosX, int selectionBoxPosY, int maxSelectionWidth, int reservedHeight, PointerEventContext mouse)

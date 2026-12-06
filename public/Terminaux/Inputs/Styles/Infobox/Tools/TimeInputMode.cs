@@ -19,10 +19,22 @@
 
 namespace Terminaux.Inputs.Styles.Infobox.Tools
 {
-    internal enum TimeInputMode
+    /// <summary>
+    /// Time input mode
+    /// </summary>
+    public enum TimeInputMode
     {
+        /// <summary>
+        /// Hours
+        /// </summary>
         Hours,
+        /// <summary>
+        /// Minutes
+        /// </summary>
         Minutes,
+        /// <summary>
+        /// Seconds
+        /// </summary>
         Seconds,
     }
 }

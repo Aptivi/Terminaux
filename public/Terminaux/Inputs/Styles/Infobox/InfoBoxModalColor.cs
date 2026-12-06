@@ -76,15 +76,7 @@ namespace Terminaux.Inputs.Styles.Infobox
             ScreenTools.CurrentScreen?.AddBufferedPart(nameof(InfoBoxModalColor), infoBoxScreenPart);
 
             // Make a new infobox instance
-            var infoBox = new InfoBox()
-            {
-                Settings = new(settings)
-                {
-                    Positioning = new(InfoBoxPositioning.GlobalSettings)
-                },
-                Text = text.FormatString(vars),
-            };
-            infoBox.Settings.Positioning.ExtraHeight = 0;
+            InfoBox? infoBox = null;
 
             // Render it
             try
@@ -95,7 +87,9 @@ namespace Terminaux.Inputs.Styles.Infobox
                 bool bail = false;
                 infoBoxScreenPart.AddDynamicText(() =>
                 {
-                    return infoBox.Render(ref increment, currIdx, true, true);
+                    var tuple = InfoBoxNonModalColor.RenderInfoBox(text, true, true, settings, currIdx, ref increment, vars);
+                    infoBox = tuple.infoBox;
+                    return tuple.rendered;
                 });
 
                 // Main loop
@@ -103,6 +97,8 @@ namespace Terminaux.Inputs.Styles.Infobox
                 {
                     // Render the screen
                     ScreenTools.Render();
+                    if (infoBox is null)
+                        continue;
 
                     // Wait until the user presses any key to close the box
                     InputEventInfo data = Input.ReadPointerOrKey();
@@ -209,7 +205,8 @@ namespace Terminaux.Inputs.Styles.Infobox
                         ConsoleColoring.RenderRevertBackground()
                     );
                 }
-                TextWriterRaw.WriteRaw(infoBox.Erase());
+                if (infoBox is not null)
+                    TextWriterRaw.WriteRaw(infoBox.Erase());
                 ConsoleWrapper.CursorVisible = initialCursorVisible;
                 ScreenTools.CurrentScreen?.RemoveBufferedPart(infoBoxScreenPart.Id);
                 if (initialScreenIsNull)

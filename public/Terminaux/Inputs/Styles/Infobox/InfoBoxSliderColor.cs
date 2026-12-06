@@ -19,14 +19,16 @@
 
 using System;
 using System.Text;
+using Colorimetry.Transformation;
 using Terminaux.Base;
 using Terminaux.Base.Buffered;
 using Terminaux.Base.Extensions;
 using Terminaux.Base.Structures;
-using Colorimetry.Transformation;
 using Terminaux.Inputs.Pointer;
 using Terminaux.Inputs.Styles.Infobox.Tools;
+using Terminaux.Sequences.Builder.Types;
 using Terminaux.Writer.ConsoleWriters;
+using Terminaux.Writer.CyclicWriters.Graphical;
 using Terminaux.Writer.CyclicWriters.Renderer;
 using Terminaux.Writer.CyclicWriters.Renderer.Tools;
 using Terminaux.Writer.CyclicWriters.Simple;
@@ -92,15 +94,7 @@ namespace Terminaux.Inputs.Styles.Infobox
             ScreenTools.CurrentScreen?.AddBufferedPart(nameof(InfoBoxSliderColor), infoBoxScreenPart);
 
             // Make a new infobox instance
-            var infoBox = new InfoBox()
-            {
-                Settings = new(settings)
-                {
-                    Positioning = new(InfoBoxPositioning.GlobalSettings)
-                },
-                Text = text.FormatString(vars),
-            };
-            infoBox.Settings.Positioning.ExtraHeight = 2;
+            InfoBox? infoBox = null;
 
             // Render it
             try
@@ -109,41 +103,9 @@ namespace Terminaux.Inputs.Styles.Infobox
                 int increment = 0;
                 infoBoxScreenPart.AddDynamicText(() =>
                 {
-                    // Fill the info box with text inside it
-                    infoBox.Elements.RemoveRenderables();
-                    var (maxWidth, maxHeight, _, borderX, borderY, maxTextHeight, _) = infoBox.Dimensions;
-                    var boxBuffer = new StringBuilder(
-                        infoBox.Render(ref increment, currIdx, true, true)
-                    );
-
-                    // Now, write the current position on the border of the slider bar and the arrows
-                    int sliderPosX = borderX + 2;
-                    int sliderPosY = borderY + maxHeight - 3;
-                    int maxSliderWidth = maxWidth - 4;
-                    var slider = new Slider(selected, minPos, maxPos)
-                    {
-                        Width = maxSliderWidth,
-                        SliderActiveForegroundColor = settings.ForegroundColor,
-                        SliderForegroundColor = TransformationTools.GetDarkBackground(settings.ForegroundColor),
-                        SliderBackgroundColor = settings.BackgroundColor,
-                        SliderVerticalActiveTrackChar = settings.BorderSettings.BorderRightFrameChar,
-                        SliderVerticalInactiveTrackChar = settings.BorderSettings.BorderRightFrameChar,
-                    };
-                    if (settings.UseColors)
-                    {
-                        slider.SliderActiveForegroundColor = settings.ForegroundColor;
-                        slider.SliderForegroundColor = TransformationTools.GetDarkBackground(settings.ForegroundColor);
-                        slider.SliderBackgroundColor = settings.BackgroundColor;
-                    }
-                    boxBuffer.Append(
-                        RendererTools.RenderRenderable(slider, new(sliderPosX + 1, sliderPosY + 2)) +
-                        TextWriterWhereColor.RenderWhereColorBack($"{selected}", sliderPosX - 1 + (maxWidth / 2 - ConsoleChar.EstimateCellWidth($"{selected}") / 2), sliderPosY + 3, settings.ForegroundColor, settings.BackgroundColor) +
-                        TextWriterWhereColor.RenderWhereColorBack("◀", sliderPosX, sliderPosY + 2, settings.ForegroundColor, settings.BackgroundColor) +
-                        TextWriterWhereColor.RenderWhereColorBack($"{minPos}", sliderPosX + 1, sliderPosY + 3, settings.ForegroundColor, settings.BackgroundColor) +
-                        TextWriterWhereColor.RenderWhereColorBack("▶", sliderPosX + maxSliderWidth + 1, sliderPosY + 2, settings.ForegroundColor, settings.BackgroundColor) +
-                        TextWriterWhereColor.RenderWhereColorBack($"{maxPos}", sliderPosX + maxSliderWidth + 1 - ConsoleChar.EstimateCellWidth($"{maxPos}"), sliderPosY + 3, settings.ForegroundColor, settings.BackgroundColor)
-                    );
-                    return boxBuffer.ToString();
+                    var tuple = RenderInfoBoxSlider(minPos, selected, maxPos, text, settings, currIdx, ref increment, vars);
+                    infoBox = tuple.infoBox;
+                    return tuple.rendered;
                 });
 
                 // Wait for input
@@ -156,6 +118,8 @@ namespace Terminaux.Inputs.Styles.Infobox
 
                     // Handle keypress
                     InputEventInfo data = Input.ReadPointerOrKey();
+                    if (infoBox is null)
+                        continue;
                     var (maxWidth, maxHeight, _, borderX, borderY, maxTextHeight, linesLength) = infoBox.Dimensions;
 
                     // Get positions for arrows
@@ -306,13 +270,96 @@ namespace Terminaux.Inputs.Styles.Infobox
                         ConsoleColoring.RenderRevertBackground()
                     );
                 }
-                TextWriterRaw.WriteRaw(infoBox.Erase());
+                if (infoBox is not null)
+                    TextWriterRaw.WriteRaw(infoBox.Erase());
                 ConsoleWrapper.CursorVisible = initialCursorVisible;
                 ScreenTools.CurrentScreen?.RemoveBufferedPart(infoBoxScreenPart.Id);
                 if (initialScreenIsNull)
                     ScreenTools.UnsetCurrent(screen);
             }
             return selected;
+        }
+
+        /// <summary>
+        /// Renders the slider info box (just for drawing)
+        /// </summary>
+        /// <param name="currentPos">Current position out of maximum position</param>
+        /// <param name="minPos">Maximum position</param>
+        /// <param name="maxPos">Maximum position</param>
+        /// <param name="text">Text to be written.</param>
+        /// <param name="increment">Incrementation rate for paged text in the text area (usually passed initialized to 0)</param>
+        /// <param name="currIdx">Current index of text line in the text area</param>
+        /// <param name="vars">Variables to format the message before it's written.</param>
+        /// <returns>A tuple of resulting infobox and a rendered infobox</returns>
+        public static (InfoBox infoBox, string rendered) RenderInfoBoxSlider(int minPos, int currentPos, int maxPos, string text, int currIdx, ref int increment, params object[] vars) =>
+            RenderInfoBoxSlider(minPos, currentPos, maxPos, text, InfoBoxSettings.GlobalSettings, currIdx, ref increment, vars);
+
+        /// <summary>
+        /// Renders the slider info box (just for drawing)
+        /// </summary>
+        /// <param name="currentPos">Current position out of maximum position</param>
+        /// <param name="minPos">Maximum position</param>
+        /// <param name="maxPos">Maximum position</param>
+        /// <param name="settings">Infobox settings to use</param>
+        /// <param name="text">Text to be written.</param>
+        /// <param name="increment">Incrementation rate for paged text in the text area (usually passed initialized to 0)</param>
+        /// <param name="currIdx">Current index of text line in the text area</param>
+        /// <param name="vars">Variables to format the message before it's written.</param>
+        /// <returns>A tuple of resulting infobox and a rendered infobox</returns>
+        public static (InfoBox infoBox, string rendered) RenderInfoBoxSlider(int minPos, int currentPos, int maxPos, string text, InfoBoxSettings settings, int currIdx, ref int increment, params object[] vars)
+        {
+            // Make a new infobox instance
+            var infoBox = GetInfoBox(text, settings, vars);
+
+            // Fill the info box with text inside it
+            infoBox.Elements.RemoveRenderables();
+            var (maxWidth, maxHeight, _, borderX, borderY, _, _) = infoBox.Dimensions;
+            var boxBuffer = new StringBuilder(
+                infoBox.Render(ref increment, currIdx, true, true)
+            );
+
+            // Now, write the current position on the border of the slider bar and the arrows
+            int sliderPosX = borderX + 2;
+            int sliderPosY = borderY + maxHeight - 3;
+            int maxSliderWidth = maxWidth - 4;
+            var slider = new Slider(currentPos, minPos, maxPos)
+            {
+                Width = maxSliderWidth,
+                SliderActiveForegroundColor = settings.ForegroundColor,
+                SliderForegroundColor = TransformationTools.GetDarkBackground(settings.ForegroundColor),
+                SliderBackgroundColor = settings.BackgroundColor,
+                SliderVerticalActiveTrackChar = settings.BorderSettings.BorderRightFrameChar,
+                SliderVerticalInactiveTrackChar = settings.BorderSettings.BorderRightFrameChar,
+            };
+            if (settings.UseColors)
+            {
+                slider.SliderActiveForegroundColor = settings.ForegroundColor;
+                slider.SliderForegroundColor = TransformationTools.GetDarkBackground(settings.ForegroundColor);
+                slider.SliderBackgroundColor = settings.BackgroundColor;
+            }
+            boxBuffer.Append(
+                RendererTools.RenderRenderable(slider, new(sliderPosX + 1, sliderPosY + 2)) +
+                TextWriterWhereColor.RenderWhereColorBack($"{currentPos}", sliderPosX - 1 + (maxWidth / 2 - ConsoleChar.EstimateCellWidth($"{currentPos}") / 2), sliderPosY + 3, settings.ForegroundColor, settings.BackgroundColor) +
+                TextWriterWhereColor.RenderWhereColorBack("◀", sliderPosX, sliderPosY + 2, settings.ForegroundColor, settings.BackgroundColor) +
+                TextWriterWhereColor.RenderWhereColorBack($"{minPos}", sliderPosX + 1, sliderPosY + 3, settings.ForegroundColor, settings.BackgroundColor) +
+                TextWriterWhereColor.RenderWhereColorBack("▶", sliderPosX + maxSliderWidth + 1, sliderPosY + 2, settings.ForegroundColor, settings.BackgroundColor) +
+                TextWriterWhereColor.RenderWhereColorBack($"{maxPos}", sliderPosX + maxSliderWidth + 1 - ConsoleChar.EstimateCellWidth($"{maxPos}"), sliderPosY + 3, settings.ForegroundColor, settings.BackgroundColor)
+            );
+            return (infoBox, boxBuffer.ToString());
+        }
+
+        private static InfoBox GetInfoBox(string text, InfoBoxSettings settings, params object[] vars)
+        {
+            var infoBox = new InfoBox()
+            {
+                Settings = new(settings)
+                {
+                    Positioning = new(InfoBoxPositioning.GlobalSettings)
+                },
+                Text = text.FormatString(vars),
+            };
+            infoBox.Settings.Positioning.ExtraHeight = 2;
+            return infoBox;
         }
 
         private static bool IsMouseWithinSlider(InfoBox infoBox, PointerEventContext mouse)

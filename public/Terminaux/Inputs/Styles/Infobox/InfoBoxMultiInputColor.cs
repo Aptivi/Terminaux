@@ -18,19 +18,22 @@
 //
 
 using System;
-using Terminaux.Writer.ConsoleWriters;
-using Terminaux.Base.Buffered;
-using Terminaux.Base;
-using Terminaux.Inputs.Styles.Infobox.Tools;
-using Terminaux.Writer.CyclicWriters.Renderer.Tools;
-using Terminaux.Writer.CyclicWriters.Graphical;
-using Terminaux.Inputs.Pointer;
-using Terminaux.Base.Extensions;
-using System.Linq;
-using Selections = Terminaux.Writer.CyclicWriters.Graphical.Selection;
 using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using Terminaux.Base;
+using Terminaux.Base.Buffered;
+using Terminaux.Base.Extensions;
 using Terminaux.Base.Structures;
+using Terminaux.Inputs.Pointer;
+using Terminaux.Inputs.Styles.Infobox.Tools;
+using Terminaux.Sequences.Builder.Types;
+using Terminaux.Writer.ConsoleWriters;
+using Terminaux.Writer.CyclicWriters.Graphical;
+using Terminaux.Writer.CyclicWriters.Renderer.Tools;
 using Textify.General;
+using Selections = Terminaux.Writer.CyclicWriters.Graphical.Selection;
 
 namespace Terminaux.Inputs.Styles.Infobox
 {
@@ -92,16 +95,7 @@ namespace Terminaux.Inputs.Styles.Infobox
 
             // Make a new infobox instance
             int selectionChoices = modules.Length > 10 ? 10 : modules.Length;
-            int selectionReservedHeight = 2 + selectionChoices;
-            var infoBox = new InfoBox()
-            {
-                Settings = new(settings)
-                {
-                    Positioning = new(InfoBoxPositioning.GlobalSettings)
-                },
-                Text = text.FormatString(vars),
-            };
-            infoBox.Settings.Positioning.ExtraHeight = selectionReservedHeight;
+            InfoBox? infoBox = null;
 
             // Render it
             bool cancel = false;
@@ -113,59 +107,9 @@ namespace Terminaux.Inputs.Styles.Infobox
                 int increment = 0;
                 infoBoxScreenPart.AddDynamicText(() =>
                 {
-                    // Fill the info box with text inside it
-                    infoBox.Elements.RemoveRenderables();
-                    var (maxWidth, maxHeight, maxRenderWidth, borderX, borderY, maxTextHeight, _) = infoBox.Dimensions;
-                    int selectionBoxPosX = borderX + 2;
-                    int selectionBoxPosY = borderY + maxTextHeight + 1;
-                    int maxSelectionWidth = maxWidth - 4;
-
-                    // Buffer the selection box
-                    var border = new Border()
-                    {
-                        Left = selectionBoxPosX,
-                        Top = selectionBoxPosY,
-                        Width = maxSelectionWidth,
-                        Height = selectionChoices,
-                        Settings = settings.BorderSettings,
-                        UseColors = settings.UseColors,
-                        Color = settings.ForegroundColor,
-                        BackgroundColor = settings.BackgroundColor,
-                    };
-                    infoBox.Elements.AddRenderable("Multi-input selection box", border);
-
-                    // Prepare the selections
-                    int maxModuleWidth = maxSelectionWidth - maxModuleSelectWidth;
-                    if (maxModuleWidth < 0)
-                        maxModuleWidth = maxSelectionWidth;
-                    List<InputChoiceInfo> choices = [];
-                    foreach (var module in modules)
-                    {
-                        var moduleChoice = new InputChoiceInfo(module.Name, module.RenderInput(maxModuleWidth));
-                        choices.Add(moduleChoice);
-                    }
-
-                    // Now, render the selections
-                    InputChoiceInfo[] choicesArray = [.. choices];
-                    var selectionsRendered = new Selections(choicesArray)
-                    {
-                        Left = selectionBoxPosX + 1,
-                        Top = selectionBoxPosY + 1,
-                        CurrentSelection = currentSelection,
-                        Height = selectionChoices,
-                        Width = maxSelectionWidth,
-                        SwapSelectedColors = true,
-                        Ellipsis = false,
-                        UseColors = settings.UseColors,
-                        Settings = new()
-                        {
-                            OptionColor = settings.ForegroundColor,
-                            SelectedOptionColor = settings.ForegroundColor,
-                            BackgroundColor = settings.BackgroundColor,
-                        }
-                    };
-                    infoBox.Elements.AddRenderable("Rendered selections", selectionsRendered);
-                    return infoBox.Render(ref increment, currIdx, true, true);
+                    var tuple = RenderInfoBoxMultiInput(modules, currentSelection, text, settings, currIdx, ref increment, vars);
+                    infoBox = tuple.infoBox;
+                    return tuple.rendered;
                 });
 
                 // Render the screen
@@ -180,6 +124,8 @@ namespace Terminaux.Inputs.Styles.Infobox
 
                     // Handle keypress
                     InputEventInfo data = Input.ReadPointerOrKey();
+                    if (infoBox is null)
+                        continue;
                     var (maxWidth, maxHeight, maxRenderWidth, borderX, borderY, maxTextHeight, linesLength) = infoBox.Dimensions;
                     int selectionBoxPosX = borderX + 2;
                     int selectionBoxPosY = borderY + maxTextHeight + 2;
@@ -434,13 +380,116 @@ namespace Terminaux.Inputs.Styles.Infobox
                         ConsoleColoring.RenderRevertBackground()
                     );
                 }
-                TextWriterRaw.WriteRaw(infoBox.Erase());
+                if (infoBox is not null)
+                    TextWriterRaw.WriteRaw(infoBox.Erase());
                 ConsoleWrapper.CursorVisible = initialCursorVisible;
                 ScreenTools.CurrentScreen?.RemoveBufferedPart(infoBoxScreenPart.Id);
                 if (initialScreenIsNull)
                     ScreenTools.UnsetCurrent(screen);
             }
             return !cancel;
+        }
+
+        /// <summary>
+        /// Renders the input info box (just for drawing)
+        /// </summary>
+        /// <param name="modules">Input modules to represent their values.</param>
+        /// <param name="currentSelection">Current selection index starting from 0.</param>
+        /// <param name="text">Text to be written.</param>
+        /// <param name="increment">Incrementation rate for paged text in the text area (usually passed initialized to 0)</param>
+        /// <param name="currIdx">Current index of text line in the text area</param>
+        /// <param name="vars">Variables to format the message before it's written.</param>
+        /// <returns>A tuple of resulting infobox and a rendered infobox</returns>
+        public static (InfoBox infoBox, string rendered) RenderInfoBoxMultiInput(InputModule[] modules, int currentSelection, string text, int currIdx, ref int increment, params object[] vars) =>
+            RenderInfoBoxMultiInput(modules, currentSelection, text, InfoBoxSettings.GlobalSettings, currIdx, ref increment, vars);
+
+        /// <summary>
+        /// Renders the input info box (just for drawing)
+        /// </summary>
+        /// <param name="modules">Input modules to represent their values.</param>
+        /// <param name="currentSelection">Current selection index starting from 0.</param>
+        /// <param name="settings">Infobox settings to use</param>
+        /// <param name="text">Text to be written.</param>
+        /// <param name="increment">Incrementation rate for paged text in the text area (usually passed initialized to 0)</param>
+        /// <param name="currIdx">Current index of text line in the text area</param>
+        /// <param name="vars">Variables to format the message before it's written.</param>
+        /// <returns>A tuple of resulting infobox and a rendered infobox</returns>
+        public static (InfoBox infoBox, string rendered) RenderInfoBoxMultiInput(InputModule[] modules, int currentSelection, string text, InfoBoxSettings settings, int currIdx, ref int increment, params object[] vars)
+        {
+            // Make a new infobox instance
+            var infoBox = GetInfoBox(modules, text, settings, vars);
+
+            // Fill the info box with text inside it
+            infoBox.Elements.RemoveRenderables();
+            int maxModuleSelectWidth = modules.Max((im) => ConsoleChar.EstimateCellWidth($"  {im.Name}) "));
+            var (maxWidth, maxHeight, maxRenderWidth, borderX, borderY, maxTextHeight, _) = infoBox.Dimensions;
+            int selectionBoxPosX = borderX + 2;
+            int selectionBoxPosY = borderY + maxTextHeight + 1;
+            int maxSelectionWidth = maxWidth - 4;
+            int selectionChoices = modules.Length > 10 ? 10 : modules.Length;
+
+            // Buffer the selection box
+            var border = new Border()
+            {
+                Left = selectionBoxPosX,
+                Top = selectionBoxPosY,
+                Width = maxSelectionWidth,
+                Height = selectionChoices,
+                Settings = settings.BorderSettings,
+                UseColors = settings.UseColors,
+                Color = settings.ForegroundColor,
+                BackgroundColor = settings.BackgroundColor,
+            };
+            infoBox.Elements.AddRenderable("Multi-input selection box", border);
+
+            // Prepare the selections
+            int maxModuleWidth = maxSelectionWidth - maxModuleSelectWidth;
+            if (maxModuleWidth < 0)
+                maxModuleWidth = maxSelectionWidth;
+            List<InputChoiceInfo> choices = [];
+            foreach (var module in modules)
+            {
+                var moduleChoice = new InputChoiceInfo(module.Name, module.RenderInput(maxModuleWidth));
+                choices.Add(moduleChoice);
+            }
+
+            // Now, render the selections
+            InputChoiceInfo[] choicesArray = [.. choices];
+            var selectionsRendered = new Selections(choicesArray)
+            {
+                Left = selectionBoxPosX + 1,
+                Top = selectionBoxPosY + 1,
+                CurrentSelection = currentSelection,
+                Height = selectionChoices,
+                Width = maxSelectionWidth,
+                SwapSelectedColors = true,
+                Ellipsis = false,
+                UseColors = settings.UseColors,
+                Settings = new()
+                {
+                    OptionColor = settings.ForegroundColor,
+                    SelectedOptionColor = settings.ForegroundColor,
+                    BackgroundColor = settings.BackgroundColor,
+                }
+            };
+            infoBox.Elements.AddRenderable("Rendered selections", selectionsRendered);
+            return (infoBox, infoBox.Render(ref increment, currIdx, true, true));
+        }
+
+        private static InfoBox GetInfoBox(InputModule[] modules, string text, InfoBoxSettings settings, params object[] vars)
+        {
+            int selectionChoices = modules.Length > 10 ? 10 : modules.Length;
+            int selectionReservedHeight = 2 + selectionChoices;
+            var infoBox = new InfoBox()
+            {
+                Settings = new(settings)
+                {
+                    Positioning = new(InfoBoxPositioning.GlobalSettings)
+                },
+                Text = text.FormatString(vars),
+            };
+            infoBox.Settings.Positioning.ExtraHeight = selectionReservedHeight;
+            return infoBox;
         }
 
         private static bool IsMouseWithinInputBox(InfoBox infoBox, PointerEventContext mouse)

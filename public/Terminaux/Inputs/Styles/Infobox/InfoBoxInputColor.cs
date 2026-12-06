@@ -19,6 +19,7 @@
 
 using System;
 using System.Text;
+using Colorimetry.Data;
 using Terminaux.Base;
 using Terminaux.Base.Buffered;
 using Terminaux.Base.Extensions;
@@ -132,65 +133,33 @@ namespace Terminaux.Inputs.Styles.Infobox
             ScreenTools.CurrentScreen?.AddBufferedPart(nameof(InfoBoxInputColor), infoBoxScreenPart);
 
             // Make a new infobox instance
-            var infoBox = new InfoBox()
-            {
-                Settings = new(settings)
-                {
-                    Positioning = new(InfoBoxPositioning.GlobalSettings)
-                },
-                Text = text.FormatString(vars),
-            };
-            infoBox.Settings.Positioning.ExtraHeight = 3;
+            InfoBox? infoBox = null;
 
             // Render it
             bool password = inputType == InfoBoxInputType.Password;
             bool character = inputType == InfoBoxInputType.Character;
             try
             {
-                int width = 0;
                 int currIdx = 0;
                 int increment = 0;
                 infoBoxScreenPart.AddDynamicText(() =>
                 {
-                    // Fill the info box with text inside it
-                    infoBox.Elements.RemoveRenderables();
-                    var (maxWidth, maxHeight, _, borderX, borderY, maxTextHeight, _) = infoBox.Dimensions;
-
-                    // Prepare the input bar
-                    int maxInputWidth = maxWidth - 4;
-                    int inputPosX = borderX + 2;
-                    int inputEndPosX = inputPosX + maxInputWidth;
-                    int inputPosY = borderY + maxHeight - 2;
-                    width = maxInputWidth;
-                    var border = new Border()
-                    {
-                        Left = inputPosX,
-                        Top = inputPosY,
-                        Width = maxInputWidth,
-                        Height = 1,
-                        UseColors = settings.UseColors,
-                        Color = settings.ForegroundColor,
-                        BackgroundColor = settings.BackgroundColor,
-                    };
-                    infoBox.Elements.AddRenderable("Input box", border);
-
-                    // Write the input bar and set the cursor position
-                    var boxBuffer = new StringBuilder(infoBox.Render(ref increment, currIdx, false, false));
-                    boxBuffer.Append(
-                        CsiSequences.GenerateCsiCursorPosition(inputPosX + 2, inputPosY + 2) +
-                        (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(settings.ForegroundColor) : "") +
-                        (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(settings.BackgroundColor, true) : "")
-                    );
-                    return boxBuffer.ToString();
+                    var tuple = RenderInfoBoxInput(text, settings, currIdx, ref increment, vars);
+                    infoBox = tuple.infoBox;
+                    return tuple.rendered;
                 });
 
                 // Render the screen
                 ScreenTools.Render();
+                if (infoBox is null)
+                    // TODO: T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR -> Info box has failed.
+                    throw new TerminauxException(LanguageTools.GetLocalized("T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR"));
+                var (maxWidth, maxHeight, _, borderX, borderY, maxTextHeight, _) = infoBox.Dimensions;
 
                 // Wait until the user presses any key to close the box
                 var readerSettings = new TermReaderSettings()
                 {
-                    Width = width,
+                    Width = maxWidth - 4,
                     WriteDefaultValue = true,
                     PasswordMaskChar = settings.PasswordMaskChar,
                 };
@@ -223,13 +192,83 @@ namespace Terminaux.Inputs.Styles.Infobox
                         ConsoleColoring.RenderRevertBackground()
                     );
                 }
-                TextWriterRaw.WriteRaw(infoBox.Erase());
+                if (infoBox is not null)
+                    TextWriterRaw.WriteRaw(infoBox.Erase());
                 ConsoleWrapper.CursorVisible = initialCursorVisible;
                 ScreenTools.CurrentScreen?.RemoveBufferedPart(infoBoxScreenPart.Id);
                 if (initialScreenIsNull)
                     ScreenTools.UnsetCurrent(screen);
             }
             return "";
+        }
+
+        /// <summary>
+        /// Renders the input info box (just for drawing)
+        /// </summary>
+        /// <param name="text">Text to be written.</param>
+        /// <param name="increment">Incrementation rate for paged text in the text area (usually passed initialized to 0)</param>
+        /// <param name="currIdx">Current index of text line in the text area</param>
+        /// <param name="vars">Variables to format the message before it's written.</param>
+        /// <returns>A tuple of resulting infobox and a rendered infobox</returns>
+        public static (InfoBox infoBox, string rendered) RenderInfoBoxInput(string text, int currIdx, ref int increment, params object[] vars) =>
+            RenderInfoBoxInput(text, InfoBoxSettings.GlobalSettings, currIdx, ref increment, vars);
+
+        /// <summary>
+        /// Renders the input info box (just for drawing)
+        /// </summary>
+        /// <param name="settings">Infobox settings to use</param>
+        /// <param name="text">Text to be written.</param>
+        /// <param name="increment">Incrementation rate for paged text in the text area (usually passed initialized to 0)</param>
+        /// <param name="currIdx">Current index of text line in the text area</param>
+        /// <param name="vars">Variables to format the message before it's written.</param>
+        /// <returns>A tuple of resulting infobox and a rendered infobox</returns>
+        public static (InfoBox infoBox, string rendered) RenderInfoBoxInput(string text, InfoBoxSettings settings, int currIdx, ref int increment, params object[] vars)
+        {
+            // Make a new infobox instance
+            var infoBox = GetInfoBox(text, settings, vars);
+
+            // Fill the info box with text inside it
+            infoBox.Elements.RemoveRenderables();
+            var (maxWidth, maxHeight, _, borderX, borderY, _, _) = infoBox.Dimensions;
+
+            // Prepare the input bar
+            int maxInputWidth = maxWidth - 4;
+            int inputPosX = borderX + 2;
+            int inputPosY = borderY + maxHeight - 2;
+            var border = new Border()
+            {
+                Left = inputPosX,
+                Top = inputPosY,
+                Width = maxInputWidth,
+                Height = 1,
+                UseColors = settings.UseColors,
+                Color = settings.ForegroundColor,
+                BackgroundColor = settings.BackgroundColor,
+            };
+            infoBox.Elements.AddRenderable("Input box", border);
+
+            // Write the input bar and set the cursor position
+            var boxBuffer = new StringBuilder(infoBox.Render(ref increment, currIdx, false, false));
+            boxBuffer.Append(
+                CsiSequences.GenerateCsiCursorPosition(inputPosX + 2, inputPosY + 2) +
+                (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(settings.ForegroundColor) : "") +
+                (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(settings.BackgroundColor, true) : "")
+            );
+            return (infoBox, boxBuffer.ToString());
+        }
+
+        private static InfoBox GetInfoBox(string text, InfoBoxSettings settings, params object[] vars)
+        {
+            var infoBox = new InfoBox()
+            {
+                Settings = new(settings)
+                {
+                    Positioning = new(InfoBoxPositioning.GlobalSettings)
+                },
+                Text = text.FormatString(vars),
+            };
+            infoBox.Settings.Positioning.ExtraHeight = 3;
+            return infoBox;
         }
     }
 }

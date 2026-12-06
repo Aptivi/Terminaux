@@ -19,15 +19,16 @@
 
 using System;
 using System.Text;
-using Terminaux.Base.Buffered;
-using Terminaux.Base;
-using Terminaux.Writer.ConsoleWriters;
-using Terminaux.Inputs.Styles.Infobox.Tools;
-using Terminaux.Writer.CyclicWriters.Renderer;
+using Colorimetry.Data;
 using Colorimetry.Transformation;
+using Terminaux.Base;
+using Terminaux.Base.Buffered;
+using Terminaux.Base.Extensions;
+using Terminaux.Inputs.Styles.Infobox.Tools;
+using Terminaux.Writer.ConsoleWriters;
+using Terminaux.Writer.CyclicWriters.Renderer;
 using Terminaux.Writer.CyclicWriters.Simple;
 using Textify.General;
-using Terminaux.Base.Extensions;
 
 namespace Terminaux.Inputs.Styles.Infobox
 {
@@ -64,15 +65,7 @@ namespace Terminaux.Inputs.Styles.Infobox
             ScreenTools.CurrentScreen?.AddBufferedPart(nameof(InfoBoxProgressColor), infoBoxScreenPart);
 
             // Make a new infobox instance
-            var infoBox = new InfoBox()
-            {
-                Settings = new(settings)
-                {
-                    Positioning = new(InfoBoxPositioning.GlobalSettings)
-                },
-                Text = text.FormatString(vars),
-            };
-            infoBox.Settings.Positioning.ExtraHeight = 1;
+            InfoBox? infoBox = null;
 
             // Render it
             try
@@ -81,30 +74,9 @@ namespace Terminaux.Inputs.Styles.Infobox
                 int increment = 0;
                 infoBoxScreenPart.AddDynamicText(() =>
                 {
-                    // Fill the info box with text inside it
-                    infoBox.Elements.RemoveRenderables();
-                    var (maxWidth, maxHeight, _, borderX, borderY, maxTextHeight, _) = infoBox.Dimensions;
-                    var boxBuffer = new StringBuilder(
-                        infoBox.Render(ref increment, currIdx, false, false)
-                    );
-
-                    // Render the final result and write the progress bar
-                    int progressPosX = borderX + 1;
-                    int progressPosY = borderY + maxHeight - 3;
-                    int maxProgressWidth = maxWidth - 2;
-                    var progressBar = new SimpleProgress((int)progress, 100)
-                    {
-                        Width = maxProgressWidth,
-                    };
-                    if (settings.UseColors)
-                    {
-                        progressBar.ProgressPercentageTextColor = settings.ForegroundColor;
-                        progressBar.ProgressActiveForegroundColor = settings.ForegroundColor;
-                        progressBar.ProgressForegroundColor = TransformationTools.GetDarkBackground(settings.ForegroundColor);
-                        progressBar.ProgressBackgroundColor = settings.BackgroundColor;
-                    }
-                    boxBuffer.Append(RendererTools.RenderRenderable(progressBar, new(progressPosX + 1, progressPosY + 3)));
-                    return boxBuffer.ToString();
+                    var tuple = RenderInfoBoxProgress(progress, text, settings, currIdx, ref increment, vars);
+                    infoBox = tuple.infoBox;
+                    return tuple.rendered;
                 });
 
                 // Render the screen
@@ -128,6 +100,73 @@ namespace Terminaux.Inputs.Styles.Infobox
                 if (initialScreenIsNull)
                     ScreenTools.UnsetCurrent(screen);
             }
+            return infoBox!;
+        }
+
+        /// <summary>
+        /// Renders the date info box (just for drawing)
+        /// </summary>
+        /// <param name="progress">Progress percentage from 0 to 100</param>
+        /// <param name="text">Text to be written.</param>
+        /// <param name="increment">Incrementation rate for paged text in the text area (usually passed initialized to 0)</param>
+        /// <param name="currIdx">Current index of text line in the text area</param>
+        /// <param name="vars">Variables to format the message before it's written.</param>
+        /// <returns>A tuple of resulting infobox and a rendered infobox</returns>
+        public static (InfoBox infoBox, string rendered) RenderInfoBoxProgress(double progress, string text, int currIdx, ref int increment, params object[] vars) =>
+            RenderInfoBoxProgress(progress, text, InfoBoxSettings.GlobalSettings, currIdx, ref increment, vars);
+
+        /// <summary>
+        /// Renders the date info box (just for drawing)
+        /// </summary>
+        /// <param name="progress">Progress percentage from 0 to 100</param>
+        /// <param name="settings">Infobox settings to use</param>
+        /// <param name="text">Text to be written.</param>
+        /// <param name="increment">Incrementation rate for paged text in the text area (usually passed initialized to 0)</param>
+        /// <param name="currIdx">Current index of text line in the text area</param>
+        /// <param name="vars">Variables to format the message before it's written.</param>
+        /// <returns>A tuple of resulting infobox and a rendered infobox</returns>
+        public static (InfoBox infoBox, string rendered) RenderInfoBoxProgress(double progress, string text, InfoBoxSettings settings, int currIdx, ref int increment, params object[] vars)
+        {
+            // Make a new infobox instance
+            var infoBox = GetInfoBox(text, settings, vars);
+
+            // Fill the info box with text inside it
+            infoBox.Elements.RemoveRenderables();
+            var (maxWidth, maxHeight, _, borderX, borderY, _, _) = infoBox.Dimensions;
+            var boxBuffer = new StringBuilder(
+                infoBox.Render(ref increment, currIdx, false, false)
+            );
+
+            // Render the final result and write the progress bar
+            int progressPosX = borderX + 1;
+            int progressPosY = borderY + maxHeight - 3;
+            int maxProgressWidth = maxWidth - 2;
+            var progressBar = new SimpleProgress((int)progress, 100)
+            {
+                Width = maxProgressWidth,
+            };
+            if (settings.UseColors)
+            {
+                progressBar.ProgressPercentageTextColor = settings.ForegroundColor;
+                progressBar.ProgressActiveForegroundColor = settings.ForegroundColor;
+                progressBar.ProgressForegroundColor = TransformationTools.GetDarkBackground(settings.ForegroundColor);
+                progressBar.ProgressBackgroundColor = settings.BackgroundColor;
+            }
+            boxBuffer.Append(RendererTools.RenderRenderable(progressBar, new(progressPosX + 1, progressPosY + 3)));
+            return (infoBox, boxBuffer.ToString());
+        }
+
+        private static InfoBox GetInfoBox(string text, InfoBoxSettings settings, params object[] vars)
+        {
+            var infoBox = new InfoBox()
+            {
+                Settings = new(settings)
+                {
+                    Positioning = new(InfoBoxPositioning.GlobalSettings)
+                },
+                Text = text.FormatString(vars),
+            };
+            infoBox.Settings.Positioning.ExtraHeight = 1;
             return infoBox;
         }
     }

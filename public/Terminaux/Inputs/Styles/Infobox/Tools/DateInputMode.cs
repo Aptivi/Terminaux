@@ -19,10 +19,22 @@
 
 namespace Terminaux.Inputs.Styles.Infobox.Tools
 {
-    internal enum DateInputMode
+    /// <summary>
+    /// Date input mode
+    /// </summary>
+    public enum DateInputMode
     {
+        /// <summary>
+        /// Years
+        /// </summary>
         Years,
+        /// <summary>
+        /// Months
+        /// </summary>
         Months,
+        /// <summary>
+        /// Days
+        /// </summary>
         Days,
     }
 }

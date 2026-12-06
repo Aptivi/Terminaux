@@ -19,13 +19,14 @@
 
 using System;
 using System.Text;
-using Terminaux.Base.Buffered;
-using Terminaux.Base;
-using Terminaux.Writer.ConsoleWriters;
 using Colorimetry.Data;
+using Terminaux.Base;
+using Terminaux.Base.Buffered;
+using Terminaux.Base.Extensions;
 using Terminaux.Inputs.Pointer;
 using Terminaux.Inputs.Styles.Infobox.Tools;
-using Terminaux.Base.Extensions;
+using Terminaux.Writer.ConsoleWriters;
+using Terminaux.Writer.CyclicWriters.Graphical;
 using Terminaux.Writer.CyclicWriters.Renderer.Tools;
 using Textify.General;
 
@@ -83,15 +84,7 @@ namespace Terminaux.Inputs.Styles.Infobox
             ScreenTools.CurrentScreen?.AddBufferedPart(nameof(InfoBoxDateColor), infoBoxScreenPart);
 
             // Make a new infobox instance
-            var infoBox = new InfoBox()
-            {
-                Settings = new(settings)
-                {
-                    Positioning = new(InfoBoxPositioning.GlobalSettings)
-                },
-                Text = text.FormatString(vars),
-            };
-            infoBox.Settings.Positioning.ExtraHeight = 1;
+            InfoBox? infoBox = null;
 
             // Render it
             DateTimeOffset selected = initialDate;
@@ -102,53 +95,9 @@ namespace Terminaux.Inputs.Styles.Infobox
                 int increment = 0;
                 infoBoxScreenPart.AddDynamicText(() =>
                 {
-                    // Fill the info box with text inside it
-                    infoBox.Elements.RemoveRenderables();
-                    var (maxWidth, maxHeight, _, borderX, borderY, maxTextHeight, _) = infoBox.Dimensions;
-                    var boxBuffer = new StringBuilder(infoBox.Render(ref increment, currIdx, true, true));
-
-                    // Now, get the necessary positions and widths for the time parts
-                    int timePosX = borderX + 2;
-                    int timePosY = borderY + maxHeight - 2;
-                    int maxTimeWidth = maxWidth - 4;
-                    int maxTimePartWidth = maxTimeWidth / 3 - 2;
-
-                    // Write years
-                    string years = selected.Year.ToString();
-                    int yearsPos = timePosX + maxTimePartWidth / 2 - ConsoleChar.EstimateFullWidths(years);
-                    boxBuffer.Append(
-                        (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(inputMode == DateInputMode.Years ? ConsoleColors.Lime : settings.ForegroundColor) : "") +
-                        (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(settings.BackgroundColor, true) : "") +
-                        TextWriterWhereColor.RenderWhereColorBack(years, yearsPos, timePosY + 2, inputMode == DateInputMode.Years ? ConsoleColors.Lime : settings.ForegroundColor, settings.BackgroundColor) +
-                        (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(settings.ForegroundColor) : "") +
-                        TextWriterWhereColor.RenderWhereColorBack("◀", timePosX, timePosY + 2, settings.ForegroundColor, settings.BackgroundColor) +
-                        TextWriterWhereColor.RenderWhereColorBack("▶", timePosX + maxTimePartWidth + 1, timePosY + 2, settings.ForegroundColor, settings.BackgroundColor)
-                    );
-
-                    // Write months
-                    string months = selected.Month.ToString();
-                    int monthsPos = timePosX + maxTimePartWidth + maxTimePartWidth / 2 + 3 - ConsoleChar.EstimateFullWidths(months);
-                    boxBuffer.Append(
-                        (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(inputMode == DateInputMode.Months ? ConsoleColors.Lime : settings.ForegroundColor) : "") +
-                        (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(settings.BackgroundColor, true) : "") +
-                        TextWriterWhereColor.RenderWhereColorBack(months, monthsPos, timePosY + 2, inputMode == DateInputMode.Months ? ConsoleColors.Lime : settings.ForegroundColor, settings.BackgroundColor) +
-                        (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(settings.ForegroundColor) : "") +
-                        TextWriterWhereColor.RenderWhereColorBack("◀", timePosX + maxTimePartWidth + 3, timePosY + 2, settings.ForegroundColor, settings.BackgroundColor) +
-                        TextWriterWhereColor.RenderWhereColorBack("▶", timePosX + maxTimePartWidth * 2 + 4, timePosY + 2, settings.ForegroundColor, settings.BackgroundColor)
-                    );
-
-                    // Write days
-                    string days = selected.Day.ToString();
-                    int daysPos = timePosX + maxTimePartWidth * 2 + maxTimePartWidth / 2 + 7 - ConsoleChar.EstimateFullWidths(days);
-                    boxBuffer.Append(
-                        (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(inputMode == DateInputMode.Days ? ConsoleColors.Lime : settings.ForegroundColor) : "") +
-                        (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(settings.BackgroundColor, true) : "") +
-                        TextWriterWhereColor.RenderWhereColorBack(days, daysPos, timePosY + 2, inputMode == DateInputMode.Days ? ConsoleColors.Lime : settings.ForegroundColor, settings.BackgroundColor) +
-                        (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(settings.ForegroundColor) : "") +
-                        TextWriterWhereColor.RenderWhereColorBack("◀", timePosX + maxTimePartWidth * 2 + 6, timePosY + 2, settings.ForegroundColor, settings.BackgroundColor) +
-                        TextWriterWhereColor.RenderWhereColorBack("▶", timePosX + maxTimePartWidth * 3 + 8, timePosY + 2, settings.ForegroundColor, settings.BackgroundColor)
-                    );
-                    return boxBuffer.ToString();
+                    var tuple = RenderInfoBoxDate(text, settings, selected, inputMode, currIdx, ref increment, vars);
+                    infoBox = tuple.infoBox;
+                    return tuple.rendered;
                 });
 
                 // Wait for input
@@ -161,6 +110,8 @@ namespace Terminaux.Inputs.Styles.Infobox
 
                     // Handle keypress
                     InputEventInfo data = Input.ReadPointerOrKey();
+                    if (infoBox is null)
+                        continue;
                     var (maxWidth, maxHeight, _, borderX, borderY, maxTextHeight, linesLength) = infoBox.Dimensions;
 
                     // Get positions for arrows
@@ -316,13 +267,106 @@ namespace Terminaux.Inputs.Styles.Infobox
                         ConsoleColoring.RenderRevertBackground()
                     );
                 }
-                TextWriterRaw.WriteRaw(infoBox.Erase());
+                if (infoBox is not null)
+                    TextWriterRaw.WriteRaw(infoBox.Erase());
                 ConsoleWrapper.CursorVisible = initialCursorVisible;
                 ScreenTools.CurrentScreen?.RemoveBufferedPart(infoBoxScreenPart.Id);
                 if (initialScreenIsNull)
                     ScreenTools.UnsetCurrent(screen);
             }
             return selected;
+        }
+
+        /// <summary>
+        /// Renders the date info box (just for drawing)
+        /// </summary>
+        /// <param name="text">Text to be written.</param>
+        /// <param name="selected">Selected date</param>
+        /// <param name="inputMode">Date input mode</param>
+        /// <param name="increment">Incrementation rate for paged text in the text area (usually passed initialized to 0)</param>
+        /// <param name="currIdx">Current index of text line in the text area</param>
+        /// <param name="vars">Variables to format the message before it's written.</param>
+        /// <returns>A tuple of resulting infobox and a rendered infobox</returns>
+        public static (InfoBox infoBox, string rendered) RenderInfoBoxDate(string text, DateTimeOffset selected, DateInputMode inputMode, int currIdx, ref int increment, params object[] vars) =>
+            RenderInfoBoxDate(text, InfoBoxSettings.GlobalSettings, selected, inputMode, currIdx, ref increment, vars);
+
+        /// <summary>
+        /// Renders the date info box (just for drawing)
+        /// </summary>
+        /// <param name="settings">Infobox settings to use</param>
+        /// <param name="text">Text to be written.</param>
+        /// <param name="selected">Selected date</param>
+        /// <param name="inputMode">Date input mode</param>
+        /// <param name="increment">Incrementation rate for paged text in the text area (usually passed initialized to 0)</param>
+        /// <param name="currIdx">Current index of text line in the text area</param>
+        /// <param name="vars">Variables to format the message before it's written.</param>
+        /// <returns>A tuple of resulting infobox and a rendered infobox</returns>
+        public static (InfoBox infoBox, string rendered) RenderInfoBoxDate(string text, InfoBoxSettings settings, DateTimeOffset selected, DateInputMode inputMode, int currIdx, ref int increment, params object[] vars)
+        {
+            // Make a new infobox instance
+            var infoBox = GetInfoBox(text, settings, vars);
+
+            // Fill the info box with text inside it
+            infoBox.Elements.RemoveRenderables();
+            var (maxWidth, maxHeight, _, borderX, borderY, _, _) = infoBox.Dimensions;
+            var boxBuffer = new StringBuilder(infoBox.Render(ref increment, currIdx, true, true));
+
+            // Now, get the necessary positions and widths for the time parts
+            int timePosX = borderX + 2;
+            int timePosY = borderY + maxHeight - 2;
+            int maxTimeWidth = maxWidth - 4;
+            int maxTimePartWidth = maxTimeWidth / 3 - 2;
+
+            // Write years
+            string years = selected.Year.ToString();
+            int yearsPos = timePosX + maxTimePartWidth / 2 - ConsoleChar.EstimateFullWidths(years);
+            boxBuffer.Append(
+                (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(inputMode == DateInputMode.Years ? ConsoleColors.Lime : settings.ForegroundColor) : "") +
+                (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(settings.BackgroundColor, true) : "") +
+                TextWriterWhereColor.RenderWhereColorBack(years, yearsPos, timePosY + 2, inputMode == DateInputMode.Years ? ConsoleColors.Lime : settings.ForegroundColor, settings.BackgroundColor) +
+                (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(settings.ForegroundColor) : "") +
+                TextWriterWhereColor.RenderWhereColorBack("◀", timePosX, timePosY + 2, settings.ForegroundColor, settings.BackgroundColor) +
+                TextWriterWhereColor.RenderWhereColorBack("▶", timePosX + maxTimePartWidth + 1, timePosY + 2, settings.ForegroundColor, settings.BackgroundColor)
+            );
+
+            // Write months
+            string months = selected.Month.ToString();
+            int monthsPos = timePosX + maxTimePartWidth + maxTimePartWidth / 2 + 3 - ConsoleChar.EstimateFullWidths(months);
+            boxBuffer.Append(
+                (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(inputMode == DateInputMode.Months ? ConsoleColors.Lime : settings.ForegroundColor) : "") +
+                (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(settings.BackgroundColor, true) : "") +
+                TextWriterWhereColor.RenderWhereColorBack(months, monthsPos, timePosY + 2, inputMode == DateInputMode.Months ? ConsoleColors.Lime : settings.ForegroundColor, settings.BackgroundColor) +
+                (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(settings.ForegroundColor) : "") +
+                TextWriterWhereColor.RenderWhereColorBack("◀", timePosX + maxTimePartWidth + 3, timePosY + 2, settings.ForegroundColor, settings.BackgroundColor) +
+                TextWriterWhereColor.RenderWhereColorBack("▶", timePosX + maxTimePartWidth * 2 + 4, timePosY + 2, settings.ForegroundColor, settings.BackgroundColor)
+            );
+
+            // Write days
+            string days = selected.Day.ToString();
+            int daysPos = timePosX + maxTimePartWidth * 2 + maxTimePartWidth / 2 + 7 - ConsoleChar.EstimateFullWidths(days);
+            boxBuffer.Append(
+                (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(inputMode == DateInputMode.Days ? ConsoleColors.Lime : settings.ForegroundColor) : "") +
+                (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(settings.BackgroundColor, true) : "") +
+                TextWriterWhereColor.RenderWhereColorBack(days, daysPos, timePosY + 2, inputMode == DateInputMode.Days ? ConsoleColors.Lime : settings.ForegroundColor, settings.BackgroundColor) +
+                (settings.UseColors ? ConsoleColoring.RenderSetConsoleColor(settings.ForegroundColor) : "") +
+                TextWriterWhereColor.RenderWhereColorBack("◀", timePosX + maxTimePartWidth * 2 + 6, timePosY + 2, settings.ForegroundColor, settings.BackgroundColor) +
+                TextWriterWhereColor.RenderWhereColorBack("▶", timePosX + maxTimePartWidth * 3 + 8, timePosY + 2, settings.ForegroundColor, settings.BackgroundColor)
+            );
+            return (infoBox, boxBuffer.ToString());
+        }
+
+        private static InfoBox GetInfoBox(string text, InfoBoxSettings settings, params object[] vars)
+        {
+            var infoBox = new InfoBox()
+            {
+                Settings = new(settings)
+                {
+                    Positioning = new(InfoBoxPositioning.GlobalSettings)
+                },
+                Text = text.FormatString(vars),
+            };
+            infoBox.Settings.Positioning.ExtraHeight = 1;
+            return infoBox;
         }
 
         private static bool IsMouseWithinTime(InfoBox infoBox, PointerEventContext mouse)

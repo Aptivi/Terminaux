@@ -18,12 +18,17 @@
 //
 
 using System;
+using System.Diagnostics;
+using System.Text;
 using System.Threading;
+using Colorimetry.Transformation;
 using Terminaux.Base;
 using Terminaux.Base.Buffered;
 using Terminaux.Base.Extensions;
 using Terminaux.Inputs.Styles.Infobox.Tools;
 using Terminaux.Writer.ConsoleWriters;
+using Terminaux.Writer.CyclicWriters.Renderer;
+using Terminaux.Writer.CyclicWriters.Simple;
 using Textify.General;
 
 namespace Terminaux.Inputs.Styles.Infobox
@@ -59,15 +64,7 @@ namespace Terminaux.Inputs.Styles.Infobox
             ScreenTools.CurrentScreen?.AddBufferedPart(nameof(InfoBoxNonModalColor), infoBoxScreenPart);
 
             // Make a new infobox instance
-            var infoBox = new InfoBox()
-            {
-                Settings = new(settings)
-                {
-                    Positioning = new(InfoBoxPositioning.GlobalSettings)
-                },
-                Text = text.FormatString(vars),
-            };
-            infoBox.Settings.Positioning.ExtraHeight = 0;
+            InfoBox? infoBox = null;
 
             // Render it
             try
@@ -78,7 +75,9 @@ namespace Terminaux.Inputs.Styles.Infobox
                 bool bail = false;
                 infoBoxScreenPart.AddDynamicText(() =>
                 {
-                    return infoBox.Render(ref increment, currIdx, true, false);
+                    var tuple = RenderInfoBox(text, true, false, settings, currIdx, ref increment, vars);
+                    infoBox = tuple.infoBox;
+                    return tuple.rendered;
                 });
 
                 // Main loop
@@ -86,6 +85,8 @@ namespace Terminaux.Inputs.Styles.Infobox
                 {
                     // Render the screen
                     ScreenTools.Render();
+                    if (infoBox is null)
+                        continue;
 
                     // Wait until the user presses any key to close the box
                     var (_, maxHeight, _, _, _, _, linesLength) = infoBox.Dimensions;
@@ -119,6 +120,51 @@ namespace Terminaux.Inputs.Styles.Infobox
                 if (initialScreenIsNull)
                     ScreenTools.UnsetCurrent(screen);
             }
+            return infoBox!;
+        }
+
+        /// <summary>
+        /// Renders the info box (just for drawing)
+        /// </summary>
+        /// <param name="text">Text to be written.</param>
+        /// <param name="drawBar">Whether to draw the slider bar for the text area or not</param>
+        /// <param name="writeBinding">Whether to write the key bindings in the upper right corner of the box or not</param>
+        /// <param name="increment">Incrementation rate for paged text in the text area (usually passed initialized to 0)</param>
+        /// <param name="currIdx">Current index of text line in the text area</param>
+        /// <param name="vars">Variables to format the message before it's written.</param>
+        /// <returns>A tuple of resulting infobox and a rendered infobox</returns>
+        public static (InfoBox infoBox, string rendered) RenderInfoBox(string text, bool drawBar, bool writeBinding, int currIdx, ref int increment, params object[] vars) =>
+            RenderInfoBox(text, drawBar, writeBinding, InfoBoxSettings.GlobalSettings, currIdx, ref increment, vars);
+
+        /// <summary>
+        /// Renders the info box (just for drawing)
+        /// </summary>
+        /// <param name="settings">Infobox settings to use</param>
+        /// <param name="text">Text to be written.</param>
+        /// <param name="drawBar">Whether to draw the slider bar for the text area or not</param>
+        /// <param name="writeBinding">Whether to write the key bindings in the upper right corner of the box or not</param>
+        /// <param name="increment">Incrementation rate for paged text in the text area (usually passed initialized to 0)</param>
+        /// <param name="currIdx">Current index of text line in the text area</param>
+        /// <param name="vars">Variables to format the message before it's written.</param>
+        /// <returns>A tuple of resulting infobox and a rendered infobox</returns>
+        public static (InfoBox infoBox, string rendered) RenderInfoBox(string text, bool drawBar, bool writeBinding, InfoBoxSettings settings, int currIdx, ref int increment, params object[] vars)
+        {
+            // Make a new infobox instance
+            var infoBox = GetInfoBox(text, settings, vars);
+            return (infoBox, infoBox.Render(ref increment, currIdx, drawBar, writeBinding));
+        }
+
+        private static InfoBox GetInfoBox(string text, InfoBoxSettings settings, params object[] vars)
+        {
+            var infoBox = new InfoBox()
+            {
+                Settings = new(settings)
+                {
+                    Positioning = new(InfoBoxPositioning.GlobalSettings)
+                },
+                Text = text.FormatString(vars),
+            };
+            infoBox.Settings.Positioning.ExtraHeight = 0;
             return infoBox;
         }
     }

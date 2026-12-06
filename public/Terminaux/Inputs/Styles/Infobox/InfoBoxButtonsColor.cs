@@ -18,18 +18,20 @@
 //
 
 using System;
-using Terminaux.Writer.ConsoleWriters;
-using Terminaux.Base.Buffered;
-using Terminaux.Base;
+using System.Collections.Generic;
 using System.Linq;
+using System.Runtime;
+using Terminaux.Base;
+using Terminaux.Base.Buffered;
 using Terminaux.Base.Extensions;
+using Terminaux.Base.Structures;
 using Terminaux.Inputs.Pointer;
 using Terminaux.Inputs.Styles.Infobox.Tools;
-using Terminaux.Writer.CyclicWriters.Renderer.Tools;
-using System.Collections.Generic;
+using Terminaux.Writer.ConsoleWriters;
 using Terminaux.Writer.CyclicWriters.Graphical;
-using Terminaux.Base.Structures;
+using Terminaux.Writer.CyclicWriters.Renderer.Tools;
 using Textify.General;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace Terminaux.Inputs.Styles.Infobox
 {
@@ -83,7 +85,7 @@ namespace Terminaux.Inputs.Styles.Infobox
 
             // Now, the button selection
             int selectedButton = buttons.Any((ici) => ici.ChoiceDefault) ? buttons.Select((ici, idx) => (idx, ici.ChoiceDefault)).Where((tuple) => tuple.ChoiceDefault).First().idx : 0;
-            
+
             // Prepare the screen
             bool cancel = false;
             bool initialCursorVisible = ConsoleWrapper.CursorVisible;
@@ -95,15 +97,7 @@ namespace Terminaux.Inputs.Styles.Infobox
             ScreenTools.CurrentScreen?.AddBufferedPart(nameof(InfoBoxButtonsColor), infoBoxScreenPart);
 
             // Make a new infobox instance
-            var infoBox = new InfoBox()
-            {
-                Settings = new(settings)
-                {
-                    Positioning = new(InfoBoxPositioning.GlobalSettings)
-                },
-                Text = text.FormatString(vars),
-            };
-            infoBox.Settings.Positioning.ExtraHeight = 3;
+            InfoBox? infoBox = null;
 
             // Render it
             try
@@ -112,46 +106,9 @@ namespace Terminaux.Inputs.Styles.Infobox
                 int increment = 0;
                 infoBoxScreenPart.AddDynamicText(() =>
                 {
-                    // Fill the info box with text inside it
-                    infoBox.Elements.RemoveRenderables();
-                    var (maxWidth, maxHeight, _, borderX, borderY, maxTextHeight, _) = infoBox.Dimensions;
-
-                    // Get the button width list
-                    int maxButtonPanelWidth = maxWidth - 4;
-                    var buttonWidths = GetButtonWidths(infoBox, buttons);
-
-                    // Place the buttons from the right for familiarity
-                    int buttonPanelPosX = borderX + 2;
-                    int buttonPanelPosY = borderY + maxHeight - 2;
-                    for (int i = 1; i <= buttons.Length; i++)
-                    {
-                        // Get the text and the button position
-                        int sumWidth = buttonWidths.Take(i).Sum();
-                        int finalWidth = buttonWidths[i - 1];
-                        int buttonX = buttonPanelPosX + maxButtonPanelWidth - sumWidth - ((i - 1) * 3);
-                        string buttonText = buttons[i - 1].ChoiceTitle.Truncate(finalWidth);
-
-                        // Determine whether it's a selected button or not
-                        bool selected = i == selectedButton + 1;
-                        var buttonForegroundColor = selected ? settings.BackgroundColor : settings.ForegroundColor;
-                        var buttonBackgroundColor = selected ? settings.ForegroundColor : settings.BackgroundColor;
-
-                        // Render the button box
-                        var border = new Border()
-                        {
-                            Left = buttonX,
-                            Top = buttonPanelPosY,
-                            Width = finalWidth,
-                            Height = 1,
-                            Text = buttonText,
-                            UseColors = settings.UseColors,
-                            Color = buttonForegroundColor,
-                            BackgroundColor = buttonBackgroundColor,
-                            TextColor = buttonForegroundColor
-                        };
-                        infoBox.Elements.AddRenderable($"Button box [{i}]", border);
-                    }
-                    return infoBox.Render(ref increment, currIdx, true, true);
+                    var tuple = RenderInfoBoxButtons(buttons, text, settings, selectedButton, currIdx, ref increment, vars);
+                    infoBox = tuple.infoBox;
+                    return tuple.rendered;
                 });
 
                 // Loop for input
@@ -163,6 +120,8 @@ namespace Terminaux.Inputs.Styles.Infobox
 
                     // Wait for keypress
                     InputEventInfo data = Input.ReadPointerOrKey();
+                    if (infoBox is null)
+                        continue;
                     var (maxWidth, maxHeight, _, borderX, borderY, maxTextHeight, linesLength) = infoBox.Dimensions;
 
                     // Get positions for arrows
@@ -329,7 +288,8 @@ namespace Terminaux.Inputs.Styles.Infobox
                         ConsoleColoring.RenderRevertBackground()
                     );
                 }
-                TextWriterRaw.WriteRaw(infoBox.Erase());
+                if (infoBox is not null)
+                    TextWriterRaw.WriteRaw(infoBox.Erase());
                 ConsoleWrapper.CursorVisible = initialCursorVisible;
                 ScreenTools.CurrentScreen?.RemoveBufferedPart(infoBoxScreenPart.Id);
                 if (initialScreenIsNull)
@@ -340,6 +300,91 @@ namespace Terminaux.Inputs.Styles.Infobox
             if (cancel)
                 selectedButton = -1;
             return selectedButton;
+        }
+
+        /// <summary>
+        /// Renders the button info box (just for drawing)
+        /// </summary>
+        /// <param name="buttons">Button names to define. This must be from 1 to 3 buttons. Any more of them and you'll have to use the <see cref="InfoBoxSelectionColor"/> to get an option to use more buttons as choice selections.</param>
+        /// <param name="text">Text to be written.</param>
+        /// <param name="selectedButton">Index of the selected button from 0</param>
+        /// <param name="increment">Incrementation rate for paged text in the text area (usually passed initialized to 0)</param>
+        /// <param name="currIdx">Current index of text line in the text area</param>
+        /// <param name="vars">Variables to format the message before it's written.</param>
+        /// <returns>A tuple of resulting infobox and a rendered infobox</returns>
+        public static (InfoBox infoBox, string rendered) RenderInfoBoxButtons(InputChoiceInfo[] buttons, string text, int selectedButton, int currIdx, ref int increment, params object[] vars) =>
+            RenderInfoBoxButtons(buttons, text, InfoBoxSettings.GlobalSettings, selectedButton, currIdx, ref increment, vars);
+
+        /// <summary>
+        /// Renders the button info box (just for drawing)
+        /// </summary>
+        /// <param name="buttons">Button names to define. This must be from 1 to 3 buttons. Any more of them and you'll have to use the <see cref="InfoBoxSelectionColor"/> to get an option to use more buttons as choice selections.</param>
+        /// <param name="settings">Infobox settings to use</param>
+        /// <param name="text">Text to be written.</param>
+        /// <param name="selectedButton">Index of the selected button from 0</param>
+        /// <param name="increment">Incrementation rate for paged text in the text area (usually passed initialized to 0)</param>
+        /// <param name="currIdx">Current index of text line in the text area</param>
+        /// <param name="vars">Variables to format the message before it's written.</param>
+        /// <returns>A tuple of resulting infobox and a rendered infobox</returns>
+        public static (InfoBox infoBox, string rendered) RenderInfoBoxButtons(InputChoiceInfo[] buttons, string text, InfoBoxSettings settings, int selectedButton, int currIdx, ref int increment, params object[] vars)
+        {
+            // Make a new infobox instance
+            var infoBox = GetInfoBox(text, settings, vars);
+
+            // Fill the info box with text inside it
+            infoBox.Elements.RemoveRenderables();
+            var (maxWidth, maxHeight, _, borderX, borderY, _, _) = infoBox.Dimensions;
+
+            // Get the button width list
+            int maxButtonPanelWidth = maxWidth - 4;
+            var buttonWidths = GetButtonWidths(infoBox, buttons);
+
+            // Place the buttons from the right for familiarity
+            int buttonPanelPosX = borderX + 2;
+            int buttonPanelPosY = borderY + maxHeight - 2;
+            for (int i = 1; i <= buttons.Length; i++)
+            {
+                // Get the text and the button position
+                int sumWidth = buttonWidths.Take(i).Sum();
+                int finalWidth = buttonWidths[i - 1];
+                int buttonX = buttonPanelPosX + maxButtonPanelWidth - sumWidth - ((i - 1) * 3);
+                string buttonText = buttons[i - 1].ChoiceTitle.Truncate(finalWidth);
+
+                // Determine whether it's a selected button or not
+                bool selected = i == selectedButton + 1;
+                var buttonForegroundColor = selected ? settings.BackgroundColor : settings.ForegroundColor;
+                var buttonBackgroundColor = selected ? settings.ForegroundColor : settings.BackgroundColor;
+
+                // Render the button box
+                var border = new Border()
+                {
+                    Left = buttonX,
+                    Top = buttonPanelPosY,
+                    Width = finalWidth,
+                    Height = 1,
+                    Text = buttonText,
+                    UseColors = settings.UseColors,
+                    Color = buttonForegroundColor,
+                    BackgroundColor = buttonBackgroundColor,
+                    TextColor = buttonForegroundColor
+                };
+                infoBox.Elements.AddRenderable($"Button box [{i}]", border);
+            }
+            return (infoBox, infoBox.Render(ref increment, currIdx, true, true));
+        }
+
+        private static InfoBox GetInfoBox(string text, InfoBoxSettings settings, params object[] vars)
+        {
+            var infoBox = new InfoBox()
+            {
+                Settings = new(settings)
+                {
+                    Positioning = new(InfoBoxPositioning.GlobalSettings)
+                },
+                Text = text.FormatString(vars),
+            };
+            infoBox.Settings.Positioning.ExtraHeight = 3;
+            return infoBox;
         }
 
         private static PointerHitbox[] GetButtonHitboxes(InfoBox infoBox, InputChoiceInfo[] buttons)
