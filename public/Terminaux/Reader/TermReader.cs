@@ -522,10 +522,6 @@ namespace Terminaux.Reader
 
                 try
                 {
-                    // Sanity checks
-                    if (settings.PrintDefaultValue && settings.WriteDefaultValue)
-                        throw new TerminauxException(LanguageTools.GetLocalized("T_READER_EXCEPTION_PRINTWRITE"), nameof(settings.PrintDefaultValue), nameof(settings.WriteDefaultValue));
-
                     // Helper function
                     string GetFinalInput() =>
                         readState.CurrentText.Length == 0 && settings.UseDefaultValueOnEmpty ?
@@ -547,10 +543,8 @@ namespace Terminaux.Reader
 
                     // Write the prompt
                     readState.writingPrompt = true;
-                    string finalInputPrompt = !string.IsNullOrEmpty(readState.InputPromptText) ? readState.InputPromptText + (settings.PrintDefaultValue ? settings.DefaultValueFormat : "") : "";
-                    object[] finalInputArguments = settings.PrintDefaultValue && settings.DefaultValueFormat.Contains("{0}") ? [defaultValue] : [];
-                    ConsoleLogger.Debug("Writing prompt in {0} bytes with {1} arguments (def: {2}, {3})", finalInputPrompt, finalInputArguments.Length, settings.PrintDefaultValue, settings.WriteDefaultValue);
-                    TextWriterColor.WriteForReaderColor(finalInputPrompt, settings, false, settings.InputPromptForegroundColor, finalInputArguments);
+                    ConsoleLogger.Debug("Writing prompt in {0} bytes (def: {1})", readState.InputPromptText, settings.WriteDefaultValue);
+                    TextWriterColor.WriteForReaderColor(readState.InputPromptText, settings, false, settings.InputPromptForegroundColor, defaultValue);
                     readState.writingPrompt = false;
 
                     // Save current state of input

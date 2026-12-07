@@ -57,9 +57,7 @@ namespace Terminaux.Reader
         private SyntaxHighlighting? syntaxHighlighter;
         private bool syntaxHighlighterEnabled;
         private string placeholderText = "";
-        private bool printDefaultValue;
         private bool writeDefaultValue;
-        private string defaultValueFormat = "[{0}] ";
         private Stream cueEnter = Input.cueEnterFallback;
         private Stream cueRubout = Input.cueRuboutFallback;
         private Stream cueWrite = Input.cueWriteFallback;
@@ -208,38 +206,12 @@ namespace Terminaux.Reader
         }
 
         /// <summary>
-        /// Prints the default value. Conflicts with <see cref="WriteDefaultValue"/>
-        /// </summary>
-        public bool PrintDefaultValue
-        {
-            get => printDefaultValue;
-            set
-            {
-                printDefaultValue = value;
-                writeDefaultValue = false;
-            }
-        }
-
-        /// <summary>
-        /// Writes the default value to the actual input. Conflicts with <see cref="PrintDefaultValue"/>
+        /// Writes the default value to the actual input.
         /// </summary>
         public bool WriteDefaultValue
         {
             get => writeDefaultValue;
-            set
-            {
-                writeDefaultValue = value;
-                printDefaultValue = false;
-            }
-        }
-
-        /// <summary>
-        /// Default value format when showing it is enabled
-        /// </summary>
-        public string DefaultValueFormat
-        {
-            get => defaultValueFormat ?? "[{0}] ";
-            set => defaultValueFormat = value;
+            set => writeDefaultValue = value;
         }
 
         /// <summary>
@@ -444,9 +416,7 @@ namespace Terminaux.Reader
             TreatCtrlCAsInput = settings.TreatCtrlCAsInput;
             SyntaxHighlighterEnabled = settings.SyntaxHighlighterEnabled;
             SyntaxHighlighter = settings.SyntaxHighlighter;
-            PrintDefaultValue = settings.PrintDefaultValue;
             WriteDefaultValue = settings.WriteDefaultValue;
-            DefaultValueFormat = settings.DefaultValueFormat;
             PlaceholderText = settings.PlaceholderText;
             KeyboardCues = settings.KeyboardCues;
             PlayWriteCue = settings.PlayWriteCue;
