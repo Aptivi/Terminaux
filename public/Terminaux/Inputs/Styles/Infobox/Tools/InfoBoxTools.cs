@@ -49,11 +49,11 @@ namespace Terminaux.Inputs.Styles.Infobox.Tools
             if (maxWidth < 50 && extraHeight > 0)
                 maxWidth = 50;
             maxWidth += extraWidth;
-            if (maxWidth > windowWidth - 4)
-                maxWidth = windowWidth - 4;
+            if (maxWidth > windowWidth - 2)
+                maxWidth = windowWidth - 2;
             int maxHeight = splitFinalLines.Length + extraHeight;
-            if (maxHeight >= windowHeight - 3)
-                maxHeight = windowHeight - 4;
+            if (maxHeight > windowHeight - 2)
+                maxHeight = windowHeight - 2;
             int maxRenderWidth = windowWidth - 6;
             int borderX = windowWidth / 2 - maxWidth / 2 - 1;
             int borderY = windowHeight / 2 - maxHeight / 2 - 1;
@@ -71,11 +71,11 @@ namespace Terminaux.Inputs.Styles.Infobox.Tools
             if (maxWidth < 50 && extraHeight > 0)
                 maxWidth = 50;
             maxWidth += extraWidth;
-            if (maxWidth > windowWidth - 4)
-                maxWidth = windowWidth - 4;
+            if (maxWidth > windowWidth - 2)
+                maxWidth = windowWidth - 2;
             int maxHeight = height + extraHeight;
-            if (maxHeight >= windowHeight - 3)
-                maxHeight = windowHeight - 4;
+            if (maxHeight > windowHeight - 2)
+                maxHeight = windowHeight - 2;
             int maxRenderWidth = windowWidth - 6;
             int borderX = left;
             int borderY = top;

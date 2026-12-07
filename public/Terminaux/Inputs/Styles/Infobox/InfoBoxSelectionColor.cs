@@ -228,11 +228,11 @@ namespace Terminaux.Inputs.Styles.Infobox
                     if (infoBox is null || selectionsRendered is null)
                         continue;
 
+                    var (maxWidth, maxHeight, maxRenderWidth, borderX, borderY, maxTextHeight, linesLength) = infoBox.Dimensions;
                     var related = selectionsRendered.GetRelatedHeights();
-                    int maximumSelectionHeight = infoBox.Dimensions.maxHeight - infoBox.Dimensions.maxTextHeight - (!infoBox.Settings.Positioning.Autofit ? infoBox.Dimensions.borderY + 2 : 2);
+                    int maximumSelectionHeight = maxHeight - maxTextHeight - (!infoBox.Settings.Positioning.Autofit ? borderY + 2 : 2);
                     int selectionChoices = related.Count > maximumSelectionHeight ? maximumSelectionHeight : related.Count;
                     int selectionReservedHeight = 2 + selectionChoices;
-                    var (maxWidth, maxHeight, maxRenderWidth, borderX, borderY, maxTextHeight, linesLength) = infoBox.Dimensions;
                     int selectionBoxPosX = borderX + 2;
                     int selectionBoxPosY = borderY + maxTextHeight + 1;
                     int maxSelectionWidth = maxWidth - 4;
@@ -522,14 +522,14 @@ namespace Terminaux.Inputs.Styles.Infobox
             // Get the absolute infobox positioning dimensions according to the width of the selection
             infoBox.Elements.RemoveRenderables();
 
-            var (maxWidth, _, _, borderX, borderY, maxTextHeight, _) = infoBox.Dimensions;
+            var (maxWidth, maxHeight, _, borderX, borderY, maxTextHeight, _) = infoBox.Dimensions;
             int selectionBoxPosX = borderX + 2;
             int selectionBoxPosY = borderY + maxTextHeight + 1;
             int maxSelectionWidth = maxWidth - 4;
 
             // Buffer the selection box
             var related = selectionsRendered.GetRelatedHeights();
-            int maximumSelectionHeight = infoBox.Dimensions.maxHeight - infoBox.Dimensions.maxTextHeight - (!infoBox.Settings.Positioning.Autofit ? infoBox.Dimensions.borderY + 2 : 2);
+            int maximumSelectionHeight = maxHeight - maxTextHeight - (!infoBox.Settings.Positioning.Autofit ? borderY + 2 : 2);
             int selectionChoices = related.Count > maximumSelectionHeight ? maximumSelectionHeight : related.Count;
             var border = new Border()
             {
@@ -585,10 +585,9 @@ namespace Terminaux.Inputs.Styles.Infobox
             infoBox.Settings.Positioning.ExtraWidth = maxChoiceTextsWidth > maxWidth ? maxChoiceTextsWidth - maxWidth : 0;
 
             var related = selectionsRendered.GetRelatedHeights();
-            int maximumSelectionHeight = ConsoleWrapper.WindowHeight - 4 - (!infoBox.Settings.Positioning.Autofit ? infoBox.Dimensions.borderY : 2) - infoBox.Dimensions.maxHeight;
+            int maximumSelectionHeight = ConsoleWrapper.WindowHeight - 4 - (!infoBox.Settings.Positioning.Autofit ? borderY : 2) - maxHeight;
             int selectionChoices = related.Count > maximumSelectionHeight ? maximumSelectionHeight : related.Count;
-            int selectionReservedHeight = 2 + selectionChoices;
-            infoBox.Settings.Positioning.ExtraHeight = selectionReservedHeight;
+            infoBox.Settings.Positioning.ExtraHeight = selectionChoices + 2;
 
             return (selectionsRendered, infoBox);
         }
