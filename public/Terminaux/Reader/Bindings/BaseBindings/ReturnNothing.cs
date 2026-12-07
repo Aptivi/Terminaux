@@ -17,10 +17,19 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 
+using System;
+
 namespace Terminaux.Reader.Bindings.BaseBindings
 {
     internal class ReturnNothing : BaseBinding, IBinding
     {
+        /// <inheritdoc/>
+        public override ConsoleKeyInfo[] BoundKeys =>
+            [
+                new ConsoleKeyInfo('\x03', ConsoleKey.C, false, false, true),
+                new ConsoleKeyInfo('\x1b', ConsoleKey.Escape, false, false, false),
+            ];
+
         /// <inheritdoc/>
         public override bool IsExit => true;
 

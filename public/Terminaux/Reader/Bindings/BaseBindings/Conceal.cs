@@ -17,10 +17,18 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 
+using System;
+
 namespace Terminaux.Reader.Bindings.BaseBindings
 {
     internal class Conceal : BaseBinding, IBinding
     {
+        /// <inheritdoc/>
+        public override ConsoleKeyInfo[] BoundKeys =>
+            [
+                new ConsoleKeyInfo('C', ConsoleKey.C, true, true, false),
+            ];
+
         /// <inheritdoc/>
         public override bool IsBindingOverridable => true;
 

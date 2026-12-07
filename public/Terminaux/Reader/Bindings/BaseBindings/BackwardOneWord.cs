@@ -17,12 +17,20 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 
+using System;
 using Terminaux.Reader.Tools;
 
 namespace Terminaux.Reader.Bindings.BaseBindings
 {
     internal class BackwardOneWord : BaseBinding, IBinding
     {
+        /// <inheritdoc/>
+        public override ConsoleKeyInfo[] BoundKeys =>
+            [
+                new ConsoleKeyInfo('b', ConsoleKey.B, false, true, false),
+                new ConsoleKeyInfo('\0', ConsoleKey.LeftArrow, false, false, true)
+            ];
+
         /// <inheritdoc/>
         public override bool IsBindingOverridable => true;
 

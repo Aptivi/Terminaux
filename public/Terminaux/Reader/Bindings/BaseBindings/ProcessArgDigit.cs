@@ -17,10 +17,29 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 
+using System;
+
 namespace Terminaux.Reader.Bindings.BaseBindings
 {
     internal class ProcessArgDigit : BaseBinding, IBinding
     {
+        /// <inheritdoc/>
+        public override ConsoleKeyInfo[] BoundKeys =>
+            [
+                new ConsoleKeyInfo('0', ConsoleKey.D0, false, true, false),
+                new ConsoleKeyInfo('1', ConsoleKey.D1, false, true, false),
+                new ConsoleKeyInfo('2', ConsoleKey.D2, false, true, false),
+                new ConsoleKeyInfo('3', ConsoleKey.D3, false, true, false),
+                new ConsoleKeyInfo('4', ConsoleKey.D4, false, true, false),
+                new ConsoleKeyInfo('5', ConsoleKey.D5, false, true, false),
+                new ConsoleKeyInfo('6', ConsoleKey.D6, false, true, false),
+                new ConsoleKeyInfo('7', ConsoleKey.D7, false, true, false),
+                new ConsoleKeyInfo('8', ConsoleKey.D8, false, true, false),
+                new ConsoleKeyInfo('9', ConsoleKey.D9, false, true, false),
+                new ConsoleKeyInfo('-', ConsoleKey.OemMinus, false, true, false),
+                new ConsoleKeyInfo('-', ConsoleKey.Subtract, false, true, false),
+            ];
+
         /// <inheritdoc/>
         public override bool ArgumentNumberIsRepetition => false;
 

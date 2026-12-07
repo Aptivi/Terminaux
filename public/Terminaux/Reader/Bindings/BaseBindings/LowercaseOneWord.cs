@@ -17,12 +17,19 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 
+using System;
 using Terminaux.Reader.Tools;
 
 namespace Terminaux.Reader.Bindings.BaseBindings
 {
     internal class LowercaseOneWord : BaseBinding, IBinding
     {
+        /// <inheritdoc/>
+        public override ConsoleKeyInfo[] BoundKeys =>
+            [
+                new ConsoleKeyInfo('l', ConsoleKey.L, false, true, false)
+            ];
+
         /// <inheritdoc/>
         public override bool IsBindingOverridable => true;
 

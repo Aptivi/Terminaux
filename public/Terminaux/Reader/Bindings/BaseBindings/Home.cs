@@ -17,12 +17,20 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 
+using System;
 using Terminaux.Reader.Tools;
 
 namespace Terminaux.Reader.Bindings.BaseBindings
 {
     internal class Home : BaseBinding, IBinding
     {
+        /// <inheritdoc/>
+        public override ConsoleKeyInfo[] BoundKeys =>
+            [
+                new ConsoleKeyInfo('\0', ConsoleKey.Home, false, false, false),
+                new ConsoleKeyInfo('\u0001', ConsoleKey.A, false, false, true)
+            ];
+
         /// <inheritdoc/>
         public override bool IsBindingOverridable => true;
 

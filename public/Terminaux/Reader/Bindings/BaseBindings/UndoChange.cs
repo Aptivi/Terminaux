@@ -17,12 +17,20 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 
+using System;
 using Terminaux.Reader.Tools;
 
 namespace Terminaux.Reader.Bindings.BaseBindings
 {
     internal class UndoChange : BaseBinding, IBinding
     {
+        /// <inheritdoc/>
+        public override ConsoleKeyInfo[] BoundKeys =>
+            [
+                new ConsoleKeyInfo((char)0x1f, ConsoleKey.OemMinus, true, false, true),
+                new ConsoleKeyInfo('\0', ConsoleKey.D7, false, false, true),
+            ];
+
         /// <inheritdoc/>
         public override bool IsBindingOverridable => true;
 

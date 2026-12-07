@@ -17,12 +17,19 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 
+using System;
 using Terminaux.Reader.Tools;
 
 namespace Terminaux.Reader.Bindings.BaseBindings
 {
     internal class SubstituteChars : BaseBinding, IBinding
     {
+        /// <inheritdoc/>
+        public override ConsoleKeyInfo[] BoundKeys =>
+            [
+                new ConsoleKeyInfo('\u0014', ConsoleKey.T, false, false, true)
+            ];
+
         /// <inheritdoc/>
         public override bool IsBindingOverridable => true;
 

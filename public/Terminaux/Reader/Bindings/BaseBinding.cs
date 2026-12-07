@@ -38,7 +38,7 @@ namespace Terminaux.Reader.Bindings
         /// <summary>
         /// Key to bind this keybinding to
         /// </summary>
-        public ConsoleKeyInfo[] BoundKeys { get; internal set; } = [];
+        public virtual ConsoleKeyInfo[] BoundKeys { get; } = [];
 
         /// <summary>
         /// Custom keys to bind this keybinding to

@@ -17,12 +17,21 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 
+using System;
 using Terminaux.Reader.Tools;
 
 namespace Terminaux.Reader.Bindings.BaseBindings
 {
     internal class CutBackwardOneWord : BaseBinding, IBinding
     {
+        /// <inheritdoc/>
+        public override ConsoleKeyInfo[] BoundKeys =>
+            [
+                new ConsoleKeyInfo('\u0017', ConsoleKey.W, false, false, true),
+                new ConsoleKeyInfo('\x7f', ConsoleKey.Backspace, false, false, true),
+                new ConsoleKeyInfo('\x08', ConsoleKey.Backspace, false, false, true)
+            ];
+
         /// <inheritdoc/>
         public override bool IsBindingOverridable => true;
 
