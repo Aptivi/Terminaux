@@ -512,7 +512,8 @@ namespace Terminaux.Reader
                 string input = defaultValue;
                 var readState = new TermReaderState
                 {
-                    settings = settings
+                    settings = settings,
+                    defaultValue = defaultValue,
                 };
                 state = readState;
 
@@ -544,7 +545,7 @@ namespace Terminaux.Reader
                     // Write the prompt
                     readState.writingPrompt = true;
                     ConsoleLogger.Debug("Writing prompt in {0} bytes (def: {1})", readState.InputPromptText, settings.WriteDefaultValue);
-                    TextWriterColor.WriteForReaderColor(readState.InputPromptText, settings, false, settings.InputPromptForegroundColor, defaultValue);
+                    TextWriterColor.WriteForReaderColorBack(readState.InputPromptText, settings, false, settings.InputPromptForegroundColor, settings.InputBackgroundColor);
                     readState.writingPrompt = false;
 
                     // Save current state of input

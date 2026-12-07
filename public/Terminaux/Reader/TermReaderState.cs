@@ -24,6 +24,7 @@ using System.Text;
 using Terminaux.Base.Extensions;
 using Terminaux.Reader.History;
 using Terminaux.Sequences;
+using Textify.General;
 
 namespace Terminaux.Reader
 {
@@ -60,6 +61,7 @@ namespace Terminaux.Reader
         internal bool cancelled;
         internal List<char> argNumbers = [];
         internal string oldText = "";
+        internal string defaultValue = "";
         internal List<string> changes = [];
         internal TermReaderSettings settings = TermReader.GlobalReaderSettings;
 
@@ -169,7 +171,7 @@ namespace Terminaux.Reader
         /// Input prompt text
         /// </summary>
         public string InputPromptText =>
-            inputPromptText.Invoke();
+            inputPromptText.Invoke().FormatString(defaultValue);
 
         /// <summary>
         /// Input prompt text
