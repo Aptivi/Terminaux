@@ -40,6 +40,100 @@ namespace Terminaux.Shell.Commands
     /// </summary>
     public static class CommandExecutor
     {
+        /// <summary>
+        /// Executes a command in a wrapped mode (must be run from a separate command execution entry point, <see cref="BaseCommand.Execute(IShell, CommandParameters, ref string)"/>.)
+        /// </summary>
+        /// <param name="Command">Requested command with its arguments and switches</param>
+        public static void ExecuteCommandWrapped(string Command)
+        {
+            var currentShell = ShellManager.ShellStack[ShellManager.ShellStack.Count - 1];
+            var currentType = currentShell.ShellType;
+            var StartCommandThread = currentShell.ShellCommandThread;
+            var (_, total) = ArgumentsParser.ParseShellCommandArguments(Command, currentType);
+            string CommandToBeWrapped = total[0].Command;
+
+            // Check to see if the command is found
+            if (!CommandManager.IsCommandFound(CommandToBeWrapped, currentType))
+            {
+                ConsoleLogger.Error("Wrappable command {0} not found", Command);
+                TextWriterColor.Write(LanguageTools.GetLocalized("T_SHELL_BASE_COMMANDS_WRAPPABLECMDNOTFOUND"), true, ThemeColorType.Error);
+                return;
+            }
+
+            // Check to see if we can start an alternative thread
+            if (!StartCommandThread.IsAlive)
+            {
+                ConsoleLogger.Error("Can't directly execute command {0} in wrapped mode.", Command);
+                TextWriterColor.Write(LanguageTools.GetLocalized("T_SHELL_BASE_COMMANDS_WRAPSHOULDBEMAIN"), true, ThemeColorType.Error);
+                return;
+            }
+
+            // Now, check to see if the command is wrappable
+            if (!CommandManager.GetCommand(CommandToBeWrapped, currentType).Flags.HasFlag(CommandFlags.Wrappable))
+            {
+                var WrappableCmds = GetWrappableCommands(currentType);
+                ConsoleLogger.Error("Unwrappable command {0}! Wrappable commands: [{1}]", Command, string.Join(", ", WrappableCmds));
+                TextWriterColor.Write(LanguageTools.GetLocalized("T_SHELL_BASE_COMMANDS_WRAPUNWRAPPABLE"), true, ThemeColorType.Error);
+                for (int i = 0; i < WrappableCmds.Length; i++)
+                {
+                    string? wrappableCmd = WrappableCmds[i];
+                    ListEntryWriterColor.WriteListEntry($"{i + 1}", wrappableCmd);
+                }
+                return;
+            }
+
+            bool buffered = false;
+            try
+            {
+                // Buffer the target command output
+                ConsoleLogger.Debug("Buffering...");
+                var wrapOutput = BufferCommand(Command);
+
+                // Now, print the output
+                ConsoleLogger.Debug("Printing...");
+                WrappedWriter.WriteWrappedPlain(wrapOutput, false);
+            }
+            catch (Exception ex)
+            {
+                ConsoleLogger.Error(ex, "Failed to wrap command {0}: {1}", CommandToBeWrapped, ex.Message);
+                TextWriterColor.Write(LanguageTools.GetLocalized("T_SHELL_BASE_COMMANDS_WRAPFAILED") + ": {0}", true, ThemeColorType.Error, ex.Message);
+            }
+
+            // In case error happens
+            if (!buffered)
+                ConsoleWrapperTools.UnsetWrapperLocal();
+        }
+
+        /// <summary>
+        /// Gets the wrappable commands
+        /// </summary>
+        /// <param name="shellType">Shell type</param>
+        /// <returns>List of commands that one of their flags contains <see cref="CommandFlags.Wrappable"/></returns>
+        public static string[] GetWrappableCommands(string shellType)
+        {
+            // Get shell info
+            var shellInfo = ShellManager.GetShellInfo(shellType);
+
+            // Get wrappable commands
+            var WrappableCmds = shellInfo.Commands
+                .Where(CommandInfo => CommandInfo.Flags.HasFlag(CommandFlags.Wrappable))
+                .Select(CommandInfo => CommandInfo.Command)
+                .ToArray();
+            var WrappableUnified = ShellManager.UnifiedCommands
+                .Where(CommandInfo => CommandInfo.Flags.HasFlag(CommandFlags.Wrappable))
+                .Select(CommandInfo => CommandInfo.Command)
+                .ToArray();
+            var WrappableAliases = AliasManager.GetAliasListFromType(shellType)
+                .Where((info) => WrappableCmds.Contains(info.Command) || WrappableUnified.Contains(info.Command))
+                .Select((info) => info.Alias)
+                .ToArray();
+            var finalWrappables = WrappableCmds
+                .Union(WrappableAliases)
+                .Union(WrappableUnified)
+                .ToArray();
+
+            return finalWrappables;
+        }
 
         internal static void StartCommandThread(CommandExecutorParameters ThreadParams)
         {
@@ -335,100 +429,6 @@ namespace Terminaux.Shell.Commands
                 TextWriterColor.Write(LanguageTools.GetLocalized("T_SHELL_BASE_COMMAND_ERRORCOMMAND1") + CharManager.NewLine + LanguageTools.GetLocalized("T_SHELL_BASE_COMMAND_ERRORCOMMAND2") + " {0}: {1}", ThemeColorType.Error, ex.GetType().FullName ?? "<null>", ex.Message, RequestedCommand);
                 ShellInstance.lastErrorCode = ex.GetHashCode();
             }
-        }
-        /// <summary>
-        /// Executes a command in a wrapped mode (must be run from a separate command execution entry point, <see cref="BaseCommand.Execute(IShell, CommandParameters, ref string)"/>.)
-        /// </summary>
-        /// <param name="Command">Requested command with its arguments and switches</param>
-        public static void ExecuteCommandWrapped(string Command)
-        {
-            var currentShell = ShellManager.ShellStack[ShellManager.ShellStack.Count - 1];
-            var currentType = currentShell.ShellType;
-            var StartCommandThread = currentShell.ShellCommandThread;
-            var (_, total) = ArgumentsParser.ParseShellCommandArguments(Command, currentType);
-            string CommandToBeWrapped = total[0].Command;
-
-            // Check to see if the command is found
-            if (!CommandManager.IsCommandFound(CommandToBeWrapped, currentType))
-            {
-                ConsoleLogger.Error("Wrappable command {0} not found", Command);
-                TextWriterColor.Write(LanguageTools.GetLocalized("T_SHELL_BASE_COMMANDS_WRAPPABLECMDNOTFOUND"), true, ThemeColorType.Error);
-                return;
-            }
-
-            // Check to see if we can start an alternative thread
-            if (!StartCommandThread.IsAlive)
-            {
-                ConsoleLogger.Error("Can't directly execute command {0} in wrapped mode.", Command);
-                TextWriterColor.Write(LanguageTools.GetLocalized("T_SHELL_BASE_COMMANDS_WRAPSHOULDBEMAIN"), true, ThemeColorType.Error);
-                return;
-            }
-
-            // Now, check to see if the command is wrappable
-            if (!CommandManager.GetCommand(CommandToBeWrapped, currentType).Flags.HasFlag(CommandFlags.Wrappable))
-            {
-                var WrappableCmds = GetWrappableCommands(currentType);
-                ConsoleLogger.Error("Unwrappable command {0}! Wrappable commands: [{1}]", Command, string.Join(", ", WrappableCmds));
-                TextWriterColor.Write(LanguageTools.GetLocalized("T_SHELL_BASE_COMMANDS_WRAPUNWRAPPABLE"), true, ThemeColorType.Error);
-                for (int i = 0; i < WrappableCmds.Length; i++)
-                {
-                    string? wrappableCmd = WrappableCmds[i];
-                    ListEntryWriterColor.WriteListEntry($"{i + 1}", wrappableCmd);
-                }
-                return;
-            }
-
-            bool buffered = false;
-            try
-            {
-                // Buffer the target command output
-                ConsoleLogger.Debug("Buffering...");
-                var wrapOutput = BufferCommand(Command);
-
-                // Now, print the output
-                ConsoleLogger.Debug("Printing...");
-                WrappedWriter.WriteWrappedPlain(wrapOutput, false);
-            }
-            catch (Exception ex)
-            {
-                ConsoleLogger.Error(ex, "Failed to wrap command {0}: {1}", CommandToBeWrapped, ex.Message);
-                TextWriterColor.Write(LanguageTools.GetLocalized("T_SHELL_BASE_COMMANDS_WRAPFAILED") + ": {0}", true, ThemeColorType.Error, ex.Message);
-            }
-
-            // In case error happens
-            if (!buffered)
-                ConsoleWrapperTools.UnsetWrapperLocal();
-        }
-
-        /// <summary>
-        /// Gets the wrappable commands
-        /// </summary>
-        /// <param name="shellType">Shell type</param>
-        /// <returns>List of commands that one of their flags contains <see cref="CommandFlags.Wrappable"/></returns>
-        public static string[] GetWrappableCommands(string shellType)
-        {
-            // Get shell info
-            var shellInfo = ShellManager.GetShellInfo(shellType);
-
-            // Get wrappable commands
-            var WrappableCmds = shellInfo.Commands
-                .Where(CommandInfo => CommandInfo.Flags.HasFlag(CommandFlags.Wrappable))
-                .Select(CommandInfo => CommandInfo.Command)
-                .ToArray();
-            var WrappableUnified = ShellManager.UnifiedCommands
-                .Where(CommandInfo => CommandInfo.Flags.HasFlag(CommandFlags.Wrappable))
-                .Select(CommandInfo => CommandInfo.Command)
-                .ToArray();
-            var WrappableAliases = AliasManager.GetAliasListFromType(shellType)
-                .Where((info) => WrappableCmds.Contains(info.Command) || WrappableUnified.Contains(info.Command))
-                .Select((info) => info.Alias)
-                .ToArray();
-            var finalWrappables = WrappableCmds
-                .Union(WrappableAliases)
-                .Union(WrappableUnified)
-                .ToArray();
-
-            return finalWrappables;
         }
 
         internal static string BufferCommand(string command)

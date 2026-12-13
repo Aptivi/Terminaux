@@ -20,6 +20,7 @@
 using System;
 using System.Collections.Generic;
 using Terminaux.Shell.Commands;
+using Terminaux.Shell.Commands.BuiltinCommands;
 using Terminaux.Shell.Prompts;
 
 namespace Terminaux.Shell.Shells

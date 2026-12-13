@@ -17,26 +17,27 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 
-using System;
 using Terminaux.Base;
-using Terminaux.Shell.Arguments;
 using Terminaux.Shell.Shells;
+using Terminaux.Themes.Colors;
+using Terminaux.Writer.ConsoleWriters;
 
-namespace Terminaux.Shell.Commands
+namespace Terminaux.Shell.Commands.BuiltinCommands
 {
-    internal class UndefinedCommand : BaseCommand, ICommand
+    internal class SlashReminderCommand : BaseCommand, ICommand
     {
-        public override string Command => throw new NotImplementedException();
+        public override string Command =>
+            "slashreminder";
 
-        public override string HelpDefinition => throw new NotImplementedException();
-
-        public override CommandArgumentInfo[] CommandArgumentInfo => throw new NotImplementedException();
-
-        public override CommandFlags Flags => throw new NotImplementedException();
+        public override string HelpDefinition =>
+            LanguageTools.GetLocalized("T_SHELL_BASE_COMMAND_SLASHREMINDER_DESC");
 
         public override int Execute(IShell? shell, CommandParameters parameters, ref string variableValue)
         {
-            throw new NotImplementedException(LanguageTools.GetLocalized("T_SHELL_BASE_COMMAND_UNDEFINED"));
+            TextWriterColor.Write(
+                LanguageTools.GetLocalized("T_SHELL_BASE_COMMAND_CMDNEEDSSLASH") + $" /{parameters.CommandText} {parameters.ArgumentsText}", ThemeColorType.Tip);
+            return 0;
         }
+
     }
 }
