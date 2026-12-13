@@ -62,10 +62,6 @@ namespace Terminaux.Shell.Commands
         public abstract int Execute(IShell? shell, CommandParameters parameters, ref string variableValue);
 
         /// <inheritdoc/>
-        public virtual int ExecuteDumb(IShell? shell, CommandParameters parameters, ref string variableValue) =>
-            Execute(shell, parameters, ref variableValue);
-
-        /// <inheritdoc/>
         public virtual void HelpHelper(IShell? shell) =>
             ConsoleLogger.Debug("No additional information found.");
 

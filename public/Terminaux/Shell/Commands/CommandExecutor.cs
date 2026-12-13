@@ -482,10 +482,7 @@ namespace Terminaux.Shell.Commands
         {
             try
             {
-                if (ConsoleWrapperTools.Wrapper.IsDumb)
-                    ShellInstance.lastErrorCode = CommandBase.ExecuteDumb(ShellInstance.ShellBase, parameters, ref value);
-                else
-                    ShellInstance.lastErrorCode = CommandBase.Execute(ShellInstance.ShellBase, parameters, ref value);
+                ShellInstance.lastErrorCode = CommandBase.Execute(ShellInstance.ShellBase, parameters, ref value);
             }
             catch (Exception ex)
             {
