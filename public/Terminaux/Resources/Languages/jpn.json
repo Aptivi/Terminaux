@@ -1327,10 +1327,6 @@
       "text": "履歴エントリリストは提供されません。"
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "{0} と {1} の間に競合があります。"
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "入力リーダーが失敗しました"
     },
@@ -1385,10 +1381,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "引数ヘルプの説明なし"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "この引数はまだ実装されていません。"
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

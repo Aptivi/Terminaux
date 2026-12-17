@@ -1048,9 +1048,6 @@
   <data name="T_READER_HISTORY_TOOLS_EXCEPTION_HISTORYENTRYLISTNEEDED" xml:space="preserve">
     <value>Geçmiş kayıt listesi sağlanmamıştır.</value>
   </data>
-  <data name="T_READER_EXCEPTION_PRINTWRITE" xml:space="preserve">
-    <value>{0} ile {1} arasında bir çakışma var.</value>
-  </data>
   <data name="T_READER_FAILED" xml:space="preserve">
     <value>Giriş okuyucusu başarısız oldu</value>
   </data>
@@ -1092,9 +1089,6 @@
   </data>
   <data name="T_SHELL_BASE_HELP_NOHELPDESC_ARG" xml:space="preserve">
     <value>Hiçbir argüman yardım açıklaması yok</value>
-  </data>
-  <data name="T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED" xml:space="preserve">
-    <value>Bu argüman henüz hayata geçirilmedi.</value>
   </data>
   <data name="T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS" xml:space="preserve">
     <value>Yeterli argüman yoktu.</value>

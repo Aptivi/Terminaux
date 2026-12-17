@@ -1327,10 +1327,6 @@
       "text": "Index inscriptionum historicarum non praebetur."
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "Conflictus est inter {0} et {1}."
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "Lector inputus defecit"
     },
@@ -1385,10 +1381,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "Descriptio auxilii argumenti nulla"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "Hoc argumentum nondum ad effectum adductum est."
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

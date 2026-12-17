@@ -1048,9 +1048,6 @@
   <data name="T_READER_HISTORY_TOOLS_EXCEPTION_HISTORYENTRYLISTNEEDED" xml:space="preserve">
     <value>Non è fornito l'elenco delle voci cronologiche.</value>
   </data>
-  <data name="T_READER_EXCEPTION_PRINTWRITE" xml:space="preserve">
-    <value>C'è un conflitto tra {0} e {1}.</value>
-  </data>
   <data name="T_READER_FAILED" xml:space="preserve">
     <value>Il lettore di input non è riuscito</value>
   </data>
@@ -1092,9 +1089,6 @@
   </data>
   <data name="T_SHELL_BASE_HELP_NOHELPDESC_ARG" xml:space="preserve">
     <value>Nessuna descrizione di aiuto per l'argomento</value>
-  </data>
-  <data name="T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED" xml:space="preserve">
-    <value>Questa argomentazione non è ancora stata implementata.</value>
   </data>
   <data name="T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS" xml:space="preserve">
     <value>Non c'erano abbastanza argomenti.</value>

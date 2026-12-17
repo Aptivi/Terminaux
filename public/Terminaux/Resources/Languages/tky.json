@@ -1328,10 +1328,6 @@
       "text": "Geçmiş kayıt listesi sağlanmamıştır."
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "{0} ile {1} arasında bir çakışma var."
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "Giriş okuyucusu başarısız oldu"
     },
@@ -1386,10 +1382,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "Hiçbir argüman yardım açıklaması yok"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "Bu argüman henüz hayata geçirilmedi."
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

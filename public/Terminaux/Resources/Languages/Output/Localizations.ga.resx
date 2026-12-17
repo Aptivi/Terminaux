@@ -1048,9 +1048,6 @@
   <data name="T_READER_HISTORY_TOOLS_EXCEPTION_HISTORYENTRYLISTNEEDED" xml:space="preserve">
     <value>Ní chuirtear liosta iontrálacha staire ar fáil.</value>
   </data>
-  <data name="T_READER_EXCEPTION_PRINTWRITE" xml:space="preserve">
-    <value>Tá coimhlint idir {0} agus {1}.</value>
-  </data>
   <data name="T_READER_FAILED" xml:space="preserve">
     <value>Theip ar an léitheoir ionchuir</value>
   </data>
@@ -1092,9 +1089,6 @@
   </data>
   <data name="T_SHELL_BASE_HELP_NOHELPDESC_ARG" xml:space="preserve">
     <value>Gan cur síos ar chabhair argóint</value>
-  </data>
-  <data name="T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED" xml:space="preserve">
-    <value>Níl an argóint seo curtha i bhfeidhm go fóill.</value>
   </data>
   <data name="T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS" xml:space="preserve">
     <value>Ní raibh dóthain argóintí ann.</value>

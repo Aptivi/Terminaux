@@ -1048,9 +1048,6 @@
   <data name="T_READER_HISTORY_TOOLS_EXCEPTION_HISTORYENTRYLISTNEEDED" xml:space="preserve">
     <value>History entry list is not provided.</value>
   </data>
-  <data name="T_READER_EXCEPTION_PRINTWRITE" xml:space="preserve">
-    <value>There's a conflict between {0} and {1}.</value>
-  </data>
   <data name="T_READER_FAILED" xml:space="preserve">
     <value>Input reader has failed</value>
   </data>
@@ -1092,9 +1089,6 @@
   </data>
   <data name="T_SHELL_BASE_HELP_NOHELPDESC_ARG" xml:space="preserve">
     <value>No argument help description</value>
-  </data>
-  <data name="T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED" xml:space="preserve">
-    <value>This argument is not implemented yet.</value>
   </data>
   <data name="T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS" xml:space="preserve">
     <value>There were not enough arguments.</value>

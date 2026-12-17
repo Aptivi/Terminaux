@@ -1326,10 +1326,6 @@
       "text": "A lista de entradas do histórico não é fornecida."
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "Há um conflito entre {0} e {1}."
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "O leitor de entrada falhou"
     },
@@ -1384,10 +1380,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "Descrição de ajuda sem argumento"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "Este argumento ainda não foi implementado."
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

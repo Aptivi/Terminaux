@@ -1327,10 +1327,6 @@
       "text": "Список записів з історії не надається."
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "Виник конфлікт між {0} та {1}."
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "Зчитувач вхідних даних не вдався"
     },
@@ -1385,10 +1381,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "Довідка з опису без аргументів"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "Цей аргумент ще не реалізовано."
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

@@ -1048,9 +1048,6 @@
   <data name="T_READER_HISTORY_TOOLS_EXCEPTION_HISTORYENTRYLISTNEEDED" xml:space="preserve">
     <value>Er is geen lijst met historische vermeldingen beschikbaar.</value>
   </data>
-  <data name="T_READER_EXCEPTION_PRINTWRITE" xml:space="preserve">
-    <value>Er is een conflict tussen {0} en {1}.</value>
-  </data>
   <data name="T_READER_FAILED" xml:space="preserve">
     <value>Invoerlezer is defect</value>
   </data>
@@ -1092,9 +1089,6 @@
   </data>
   <data name="T_SHELL_BASE_HELP_NOHELPDESC_ARG" xml:space="preserve">
     <value>Geen argument help beschrijving</value>
-  </data>
-  <data name="T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED" xml:space="preserve">
-    <value>Dit argument is nog niet geïmplementeerd.</value>
   </data>
   <data name="T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS" xml:space="preserve">
     <value>Er waren niet genoeg argumenten.</value>

@@ -1327,10 +1327,6 @@
       "text": "Không cung cấp danh sách mục nhập lịch sử."
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "Có xung đột giữa {0} và {1}."
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "Đầu đọc đầu vào đã bị lỗi"
     },
@@ -1385,10 +1381,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "Không có mô tả trợ giúp tranh luận"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "Lập luận này vẫn chưa được thực hiện."
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

@@ -1330,10 +1330,6 @@
       "text": "Non è fornito l'elenco delle voci cronologiche."
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "C'è un conflitto tra {0} e {1}."
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "Il lettore di input non è riuscito"
     },
@@ -1388,10 +1384,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "Nessuna descrizione di aiuto per l'argomento"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "Questa argomentazione non è ancora stata implementata."
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

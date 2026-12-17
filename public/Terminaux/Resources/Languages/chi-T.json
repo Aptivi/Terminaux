@@ -1335,10 +1335,6 @@
       "text": "未提供历史条目列表。"
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "{0} 和 {1} 之间存在冲突。"
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "输入读取器发生故障"
     },
@@ -1393,10 +1389,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "无参数帮助说明"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "此论点尚未实现。"
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

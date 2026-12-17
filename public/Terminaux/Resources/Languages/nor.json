@@ -1331,10 +1331,6 @@
       "text": "Liste over historiske oppføringer er ikke oppgitt."
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "Det er en konflikt mellom {0} og {1}."
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "Inndataleseren har feilet"
     },
@@ -1389,10 +1385,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "Ingen beskrivelse av argumenthjelp"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "Dette argumentet er ikke implementert ennå."
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

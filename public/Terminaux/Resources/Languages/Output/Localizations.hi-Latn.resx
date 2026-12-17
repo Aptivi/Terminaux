@@ -1048,9 +1048,6 @@
   <data name="T_READER_HISTORY_TOOLS_EXCEPTION_HISTORYENTRYLISTNEEDED" xml:space="preserve">
     <value>itihaas pravishti soochee pradaan nahin kee gaee hai.</value>
   </data>
-  <data name="T_READER_EXCEPTION_PRINTWRITE" xml:space="preserve">
-    <value>{0} aur {1} ke beech sangharsh hai.</value>
-  </data>
   <data name="T_READER_FAILED" xml:space="preserve">
     <value>inaput reedar viphal ho gaya hai</value>
   </data>
@@ -1092,9 +1089,6 @@
   </data>
   <data name="T_SHELL_BASE_HELP_NOHELPDESC_ARG" xml:space="preserve">
     <value>tark sahaayata vivaran nahin</value>
-  </data>
-  <data name="T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED" xml:space="preserve">
-    <value>yah tark abhee tak laagoo nahin hua hai.</value>
   </data>
   <data name="T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS" xml:space="preserve">
     <value>paryaapt tark nahin the.</value>

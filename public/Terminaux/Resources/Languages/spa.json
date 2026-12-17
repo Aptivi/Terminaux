@@ -1352,10 +1352,6 @@
       "text": "No se proporciona la lista de entradas del historial."
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "Hay un conflicto entre {0} y {1}."
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "El lector de entrada ha fallado"
     },
@@ -1410,10 +1406,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "Descripción de ayuda sin argumentos"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "Este argumento aún no se ha implementado."
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

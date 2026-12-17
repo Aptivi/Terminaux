@@ -1048,9 +1048,6 @@
   <data name="T_READER_HISTORY_TOOLS_EXCEPTION_HISTORYENTRYLISTNEEDED" xml:space="preserve">
     <value>Δεν παρέχεται λίστα ιστορικού καταχωρίσεων.</value>
   </data>
-  <data name="T_READER_EXCEPTION_PRINTWRITE" xml:space="preserve">
-    <value>Υπάρχει μια διένεξη μεταξύ των {0} και {1}.</value>
-  </data>
   <data name="T_READER_FAILED" xml:space="preserve">
     <value>Ο αναγνώστης εισόδου απέτυχε.</value>
   </data>
@@ -1092,9 +1089,6 @@
   </data>
   <data name="T_SHELL_BASE_HELP_NOHELPDESC_ARG" xml:space="preserve">
     <value>Χωρίς περιγραφή βοήθειας για όρισμα</value>
-  </data>
-  <data name="T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED" xml:space="preserve">
-    <value>Αυτό το επιχείρημα δεν έχει υλοποιηθεί ακόμη.</value>
   </data>
   <data name="T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS" xml:space="preserve">
     <value>Δεν υπήρχαν αρκετά επιχειρήματα.</value>

@@ -1353,10 +1353,6 @@
       "text": "لم يتم توفير قائمة إدخال التاريخ."
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "هناك تعارض بين {0} و {1}."
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "لقد فشل قارئ الإدخال"
     },
@@ -1411,10 +1407,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "لا يوجد وصف للمساعدة في الحجة"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "لم يتم تنفيذ هذه الحجة بعد."
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

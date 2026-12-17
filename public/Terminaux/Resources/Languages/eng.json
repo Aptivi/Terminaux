@@ -1433,10 +1433,6 @@
       "text": "History entry list is not provided."
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "There's a conflict between {0} and {1}."
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "Input reader has failed"
     },
@@ -1491,10 +1487,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "No argument help description"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "This argument is not implemented yet."
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

@@ -1328,10 +1328,6 @@
       "text": "Lista de intrări din istoric nu este furnizată."
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "Există un conflict între {0} și {1}."
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "Cititorul de intrare a eșuat"
     },
@@ -1386,10 +1382,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "Descrierea fără ajutor la argumente"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "Acest argument nu este încă implementat."
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

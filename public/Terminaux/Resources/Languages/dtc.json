@@ -1333,10 +1333,6 @@
       "text": "Er is geen lijst met historische vermeldingen beschikbaar."
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "Er is een conflict tussen {0} en {1}."
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "Invoerlezer is defect"
     },
@@ -1391,10 +1387,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "Geen argument help beschrijving"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "Dit argument is nog niet geïmplementeerd."
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

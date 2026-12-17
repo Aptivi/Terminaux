@@ -1327,10 +1327,6 @@
       "text": "Daftar entri riwayat tidak disediakan."
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "Ada konflik antara {0} dan {1}."
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "Pembaca input telah gagal"
     },
@@ -1385,10 +1381,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "Tidak ada argumen yang membantu deskripsi"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "Argumen ini belum diimplementasikan."
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

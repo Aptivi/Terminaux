@@ -1336,10 +1336,6 @@
       "text": "Eine Liste der Verlaufseinträge wird nicht bereitgestellt."
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "Es besteht ein Konflikt zwischen {0} und {1}."
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "Der Eingabeleser ist ausgefallen"
     },
@@ -1394,10 +1390,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "Keine Argumenthilfebeschreibung"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "Dieses Argument ist noch nicht implementiert."
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

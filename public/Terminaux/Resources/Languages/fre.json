@@ -1373,10 +1373,6 @@
       "text": "La liste des entrées d'historique n'est pas fournie."
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "Il y a un conflit entre {0} et {1}."
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "Le lecteur d'entrée a échoué"
     },
@@ -1431,10 +1427,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "Description de l'aide sans argument"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "Cet argument n'est pas encore implémenté."
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

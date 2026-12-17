@@ -1327,10 +1327,6 @@
       "text": "itihaas pravishti soochee pradaan nahin kee gaee hai."
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "{0} aur {1} ke beech sangharsh hai."
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "inaput reedar viphal ho gaya hai"
     },
@@ -1385,10 +1381,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "tark sahaayata vivaran nahin"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "yah tark abhee tak laagoo nahin hua hai."
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

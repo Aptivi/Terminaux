@@ -1327,10 +1327,6 @@
       "text": "इतिहास प्रविष्टि सूची उपलब्ध नहीं है."
     },
     {
-      "loc": "T_READER_EXCEPTION_PRINTWRITE",
-      "text": "{0} और {1} के बीच संघर्ष है."
-    },
-    {
       "loc": "T_READER_FAILED",
       "text": "इनपुट रीडर विफल हो गया है"
     },
@@ -1385,10 +1381,6 @@
     {
       "loc": "T_SHELL_BASE_HELP_NOHELPDESC_ARG",
       "text": "कोई तर्क सहायता विवरण नहीं"
-    },
-    {
-      "loc": "T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED",
-      "text": "यह तर्क अभी तक कार्यान्वित नहीं हुआ है।"
     },
     {
       "loc": "T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS",

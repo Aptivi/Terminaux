@@ -1048,9 +1048,6 @@
   <data name="T_READER_HISTORY_TOOLS_EXCEPTION_HISTORYENTRYLISTNEEDED" xml:space="preserve">
     <value>لم يتم توفير قائمة إدخال التاريخ.</value>
   </data>
-  <data name="T_READER_EXCEPTION_PRINTWRITE" xml:space="preserve">
-    <value>هناك تعارض بين {0} و {1}.</value>
-  </data>
   <data name="T_READER_FAILED" xml:space="preserve">
     <value>لقد فشل قارئ الإدخال</value>
   </data>
@@ -1092,9 +1089,6 @@
   </data>
   <data name="T_SHELL_BASE_HELP_NOHELPDESC_ARG" xml:space="preserve">
     <value>لا يوجد وصف للمساعدة في الحجة</value>
-  </data>
-  <data name="T_SHELL_BASE_EXCEPTION_ARGNOTIMPLEMENTED" xml:space="preserve">
-    <value>لم يتم تنفيذ هذه الحجة بعد.</value>
   </data>
   <data name="T_SHELL_BASE_ARGPARSE_NOTENOUGHARGS" xml:space="preserve">
     <value>لم تكن هناك حجج كافية.</value>
