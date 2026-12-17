@@ -1,10 +1,15 @@
-This is a small hotfix release that aims at fixing console resize handler not stopping.
+This is the last monthly release of Terminaux for this year, which improved some of the components, including the UESH command switch handling.
 
 ### Changes
 
 This release contains a variety of changes, including, but not limited to:
 
-- `[*]` Fixed console resize handler not stopping
+- `[+]` Added infobox rendering functions for different types
+- `[+]` Added color controls for the color wheel
+- `[*]` Made binding reader keys easier
+- `[*]` Merged argument info and executor to one class
+- `[*]` General improvements and bug fixes
+- `[-]` Removed property that controls printed defaults
 
 Review the commit history if you want to get a deep insight about the changes.
 
