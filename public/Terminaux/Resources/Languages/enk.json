@@ -3152,6 +3152,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "Search for an element with regular expressions"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "This argument is not defined"
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "Info box has failed."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "Yes"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "No"
     }
   ]
 }

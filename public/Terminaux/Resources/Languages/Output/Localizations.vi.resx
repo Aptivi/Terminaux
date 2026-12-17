@@ -2419,4 +2419,16 @@
   <data name="T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX" xml:space="preserve">
     <value>Tìm kiếm phần tử bằng biểu thức chính quy</value>
   </data>
+  <data name="T_SHELL_BASE_ARGUMENT_UNDEFINED" xml:space="preserve">
+    <value>Đối số này chưa được xác định.</value>
+  </data>
+  <data name="T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR" xml:space="preserve">
+    <value>Hộp thông tin đã gặp lỗi.</value>
+  </data>
+  <data name="T_COMMON_YES" xml:space="preserve">
+    <value>Có</value>
+  </data>
+  <data name="T_COMMON_NO" xml:space="preserve">
+    <value>Không</value>
+  </data>
 </root>

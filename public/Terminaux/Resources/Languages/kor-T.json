@@ -3154,6 +3154,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "정규 표현식으로 요소 검색"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "이 인수는 정의되지 않았습니다."
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "정보 상자(Info box)를 불러오는 데 실패했습니다."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "예"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "아니요"
     }
   ]
 }

@@ -3199,6 +3199,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "Recherche un élément à l'aide d'expressions régulières"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "Cet argument n’est pas défini."
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "La boîte d’information n’a pas pu être générée."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "Oui"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "Non"
     }
   ]
 }

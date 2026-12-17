@@ -3156,6 +3156,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "使用正規表示式搜尋元素"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "此引數未定義"
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "資訊方塊失敗。"
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "是"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "否"
     }
   ]
 }

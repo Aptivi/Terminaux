@@ -2419,4 +2419,16 @@
   <data name="T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX" xml:space="preserve">
     <value>Düzenli ifadelerle bir öğe arayın</value>
   </data>
+  <data name="T_SHELL_BASE_ARGUMENT_UNDEFINED" xml:space="preserve">
+    <value>Bu argüman tanımlanmamış.</value>
+  </data>
+  <data name="T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR" xml:space="preserve">
+    <value>Bilgi kutusu başarısız oldu.</value>
+  </data>
+  <data name="T_COMMON_YES" xml:space="preserve">
+    <value>Evet</value>
+  </data>
+  <data name="T_COMMON_NO" xml:space="preserve">
+    <value>Hayır</value>
+  </data>
 </root>

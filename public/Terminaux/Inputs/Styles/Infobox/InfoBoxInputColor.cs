@@ -152,7 +152,6 @@ namespace Terminaux.Inputs.Styles.Infobox
                 // Render the screen
                 ScreenTools.Render();
                 if (infoBox is null)
-                    // TODO: T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR -> Info box has failed.
                     throw new TerminauxException(LanguageTools.GetLocalized("T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR"));
                 var (maxWidth, maxHeight, _, borderX, borderY, maxTextHeight, _) = infoBox.Dimensions;
 

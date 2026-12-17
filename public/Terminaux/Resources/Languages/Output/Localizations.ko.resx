@@ -2419,4 +2419,16 @@
   <data name="T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX" xml:space="preserve">
     <value>정규 표현식으로 요소 검색</value>
   </data>
+  <data name="T_SHELL_BASE_ARGUMENT_UNDEFINED" xml:space="preserve">
+    <value>이 인수는 정의되지 않았습니다.</value>
+  </data>
+  <data name="T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR" xml:space="preserve">
+    <value>정보 상자(Info box)를 불러오는 데 실패했습니다.</value>
+  </data>
+  <data name="T_COMMON_YES" xml:space="preserve">
+    <value>예</value>
+  </data>
+  <data name="T_COMMON_NO" xml:space="preserve">
+    <value>아니요</value>
+  </data>
 </root>

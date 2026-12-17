@@ -3154,6 +3154,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "Caută un element folosind expresii regulate"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "Acest argument nu este definit."
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "Caseta de informații a eșuat."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "Da"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "Nu"
     }
   ]
 }

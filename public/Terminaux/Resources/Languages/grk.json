@@ -3154,6 +3154,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "Αναζήτηση στοιχείου με χρήση κανονικών εκφράσεων"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "Αυτό το όρισμα δεν έχει οριστεί."
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "Το πλαίσιο πληροφοριών απέτυχε."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "Ναι"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "Όχι"
     }
   ]
 }

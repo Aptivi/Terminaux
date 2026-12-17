@@ -2419,4 +2419,16 @@
   <data name="T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX" xml:space="preserve">
     <value>Mencari elemen menggunakan ekspresi reguler</value>
   </data>
+  <data name="T_SHELL_BASE_ARGUMENT_UNDEFINED" xml:space="preserve">
+    <value>Argumen ini tidak didefinisikan.</value>
+  </data>
+  <data name="T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR" xml:space="preserve">
+    <value>Kotak info gagal ditampilkan.</value>
+  </data>
+  <data name="T_COMMON_YES" xml:space="preserve">
+    <value>Ya</value>
+  </data>
+  <data name="T_COMMON_NO" xml:space="preserve">
+    <value>Tidak</value>
+  </data>
 </root>

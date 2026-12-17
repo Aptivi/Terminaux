@@ -3157,6 +3157,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "Søk etter et element ved hjelp av regulære uttrykk"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "Dette argumentet er ikke definert"
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "Infoboksen feilet."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "Ja"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "Nei"
     }
   ]
 }

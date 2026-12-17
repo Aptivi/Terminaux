@@ -2419,4 +2419,16 @@
   <data name="T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX" xml:space="preserve">
     <value>Cerca un elemento tramite espressioni regolari</value>
   </data>
+  <data name="T_SHELL_BASE_ARGUMENT_UNDEFINED" xml:space="preserve">
+    <value>Questo argomento non è definito</value>
+  </data>
+  <data name="T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR" xml:space="preserve">
+    <value>Il riquadro informativo non è stato caricato.</value>
+  </data>
+  <data name="T_COMMON_YES" xml:space="preserve">
+    <value>Sì</value>
+  </data>
+  <data name="T_COMMON_NO" xml:space="preserve">
+    <value>No</value>
+  </data>
 </root>

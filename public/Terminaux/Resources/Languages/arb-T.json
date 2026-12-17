@@ -3179,6 +3179,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "البحث عن عنصر باستخدام تعبيرات نمطية"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "هذه الوسيطة غير مُعرَّفة."
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "فشل عرض صندوق المعلومات."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "نعم"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "لا"
     }
   ]
 }

@@ -3161,6 +3161,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "使用正则表达式搜索元素"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "此参数未定义。"
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "信息框加载失败。"
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "是"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "否"
     }
   ]
 }

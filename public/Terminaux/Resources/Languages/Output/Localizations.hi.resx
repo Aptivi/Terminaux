@@ -2419,4 +2419,16 @@
   <data name="T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX" xml:space="preserve">
     <value>रेगुलर एक्सप्रेशन के साथ एलिमेंट खोजें</value>
   </data>
+  <data name="T_SHELL_BASE_ARGUMENT_UNDEFINED" xml:space="preserve">
+    <value>यह तर्क परिभाषित नहीं है</value>
+  </data>
+  <data name="T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR" xml:space="preserve">
+    <value>इन्फो बॉक्स विफल हो गया है।</value>
+  </data>
+  <data name="T_COMMON_YES" xml:space="preserve">
+    <value>हाँ</value>
+  </data>
+  <data name="T_COMMON_NO" xml:space="preserve">
+    <value>नहीं</value>
+  </data>
 </root>

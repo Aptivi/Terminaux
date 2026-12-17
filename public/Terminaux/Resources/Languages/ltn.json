@@ -3153,6 +3153,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "Quaerit elementum per expressiones regulares"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "Hoc argumentum non definitum est."
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "Capsula indicativa defecit."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "Ita"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "Minime"
     }
   ]
 }

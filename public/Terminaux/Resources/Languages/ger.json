@@ -3162,6 +3162,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "Sucht nach einem Element mittels regulärer Ausdrücke"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "Dieses Argument ist nicht definiert."
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "Infobox konnte nicht geladen werden."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "Ja"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "Nein"
     }
   ]
 }

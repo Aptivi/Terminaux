@@ -3156,6 +3156,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "Cerca un elemento tramite espressioni regolari"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "Questo argomento non è definito"
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "Il riquadro informativo non è stato caricato."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "Sì"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "No"
     }
   ]
 }

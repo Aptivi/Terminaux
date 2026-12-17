@@ -3178,6 +3178,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "Busca un elemento mediante expresiones regulares"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "Este argumento no está definido."
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "El cuadro de información ha fallado."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "Sí"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "No"
     }
   ]
 }

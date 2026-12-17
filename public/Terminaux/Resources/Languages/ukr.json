@@ -3153,6 +3153,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "Пошук елемента за допомогою регулярних виразів"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "Цей аргумент не визначено"
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "Помилка в інформаційному блоці."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "Так"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "Ні"
     }
   ]
 }

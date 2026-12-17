@@ -3154,6 +3154,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "Cuardaigh eilimint ag baint úsáide as sloinn rialta"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "Níl an argóint seo sainithe"
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "Theip ar an mbosca eolais."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "Tá"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "Níl"
     }
   ]
 }

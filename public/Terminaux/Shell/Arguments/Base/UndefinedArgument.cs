@@ -30,7 +30,6 @@ namespace Terminaux.Shell.Arguments.Base
 
         public override void Execute(ArgumentParameters parameters)
         {
-            // TODO: T_SHELL_BASE_ARGUMENT_UNDEFINED -> This argument is not defined
             throw new NotImplementedException(LanguageTools.GetLocalized("T_SHELL_BASE_ARGUMENT_UNDEFINED"));
         }
     }

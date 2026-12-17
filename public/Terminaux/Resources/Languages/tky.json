@@ -3154,6 +3154,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "Düzenli ifadelerle bir öğe arayın"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "Bu argüman tanımlanmamış."
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "Bilgi kutusu başarısız oldu."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "Evet"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "Hayır"
     }
   ]
 }

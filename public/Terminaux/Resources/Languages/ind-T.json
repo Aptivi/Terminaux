@@ -3153,6 +3153,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "रेगुलर एक्सप्रेशन के साथ एलिमेंट खोजें"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "यह तर्क परिभाषित नहीं है"
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "इन्फो बॉक्स विफल हो गया है।"
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "हाँ"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "नहीं"
     }
   ]
 }

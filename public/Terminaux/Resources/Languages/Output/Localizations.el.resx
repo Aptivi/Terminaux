@@ -2419,4 +2419,16 @@
   <data name="T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX" xml:space="preserve">
     <value>Αναζήτηση στοιχείου με χρήση κανονικών εκφράσεων</value>
   </data>
+  <data name="T_SHELL_BASE_ARGUMENT_UNDEFINED" xml:space="preserve">
+    <value>Αυτό το όρισμα δεν έχει οριστεί.</value>
+  </data>
+  <data name="T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR" xml:space="preserve">
+    <value>Το πλαίσιο πληροφοριών απέτυχε.</value>
+  </data>
+  <data name="T_COMMON_YES" xml:space="preserve">
+    <value>Ναι</value>
+  </data>
+  <data name="T_COMMON_NO" xml:space="preserve">
+    <value>Όχι</value>
+  </data>
 </root>

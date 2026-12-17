@@ -3159,6 +3159,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "Zoekt naar een element met reguliere expressies"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "Dit argument is niet gedefinieerd."
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "Informatievenster kon niet worden geladen."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "Ja"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "Nee"
     }
   ]
 }

@@ -3153,6 +3153,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "Tìm kiếm phần tử bằng biểu thức chính quy"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "Đối số này chưa được xác định."
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "Hộp thông tin đã gặp lỗi."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "Có"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "Không"
     }
   ]
 }

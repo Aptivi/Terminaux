@@ -3153,6 +3153,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "正規表現を使用して要素を検索します"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "この引数は定義されていません。"
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "情報ボックスの表示に失敗しました。"
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "はい"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "いいえ"
     }
   ]
 }

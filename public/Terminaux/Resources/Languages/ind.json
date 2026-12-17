@@ -3153,6 +3153,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "regular expression ke saath element khojen"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "yah tark paribhashit nahin hai"
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "info box vifal ho gaya hai."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "han"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "nahin"
     }
   ]
 }

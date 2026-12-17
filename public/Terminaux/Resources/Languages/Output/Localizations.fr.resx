@@ -2419,4 +2419,16 @@
   <data name="T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX" xml:space="preserve">
     <value>Recherche un élément à l'aide d'expressions régulières</value>
   </data>
+  <data name="T_SHELL_BASE_ARGUMENT_UNDEFINED" xml:space="preserve">
+    <value>Cet argument n’est pas défini.</value>
+  </data>
+  <data name="T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR" xml:space="preserve">
+    <value>La boîte d’information n’a pas pu être générée.</value>
+  </data>
+  <data name="T_COMMON_YES" xml:space="preserve">
+    <value>Oui</value>
+  </data>
+  <data name="T_COMMON_NO" xml:space="preserve">
+    <value>Non</value>
+  </data>
 </root>

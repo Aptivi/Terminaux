@@ -3153,6 +3153,22 @@
     {
       "loc": "T_INPUT_IS_COMMON_KEYBINDING_SEARCHREGEX",
       "text": "Mencari elemen menggunakan ekspresi reguler"
+    },
+    {
+      "loc": "T_SHELL_BASE_ARGUMENT_UNDEFINED",
+      "text": "Argumen ini tidak didefinisikan."
+    },
+    {
+      "loc": "T_INPUT_STYLES_INFOBOX_INPUT_EXCEPTION_INFOBOXERROR",
+      "text": "Kotak info gagal ditampilkan."
+    },
+    {
+      "loc": "T_COMMON_YES",
+      "text": "Ya"
+    },
+    {
+      "loc": "T_COMMON_NO",
+      "text": "Tidak"
     }
   ]
 }
